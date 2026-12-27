@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕌</text></svg>">
+<title>کوہاٹ — Kohat City Game</title>
+<meta name="description" content="کوہاٹ شہر کی اوپن ورلڈ گیم — بازار، مسجد، ٹانڈہ ڈیم، کوہاٹ سرنگ، رکشہ اور گاڑی چلائیں۔">
+<link rel="stylesheet" href="font.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b2e1f;font-family:'Noto Nastaliq Urdu',serif}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:linear-gradient(160deg,#06351f,#0a5c36 55%,#0e7a45);color:#fff;text-align:center;padding:20px}
+#loading h1{font-size:clamp(44px,10vw,84px);line-height:1.5;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+#loading p{font-size:clamp(15px,3.4vw,21px);opacity:.92;line-height:2}
+#loadbar{width:min(420px,82vw);height:12px;border-radius:8px;background:rgba(255,255,255,.22);overflow:hidden}
+#loadfill{height:100%;width:0%;background:linear-gradient(90deg,#ffd75e,#ffb52e);border-radius:8px;transition:width .25s}
+#startBtn{display:none;margin-top:8px;font-family:inherit;font-size:clamp(20px,4.6vw,27px);font-weight:700;color:#06351f;
+ background:linear-gradient(180deg,#ffe082,#ffb52e);border:none;border-radius:999px;padding:10px 46px 16px;cursor:pointer;
+ box-shadow:0 8px 26px rgba(0,0,0,.4)}
+#startBtn:active{transform:scale(.97)}
+.controlsBox{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:8px 22px 14px;
+ font-size:clamp(13px,3vw,16.5px);line-height:2.05;max-width:92vw}
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+#minimapWrap{position:absolute;top:12px;inset-inline-start:12px;width:148px;height:148px;border-radius:50%;
+ border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.45);overflow:hidden;background:#7fae5a}
+#minimap{width:100%;height:100%}
+#topBtns{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:8px;pointer-events:auto}
+.hbtn{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(6,53,31,.72);
+ color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.hbtn:active{transform:scale(.93)}
+#placeName{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(6,53,31,.66);color:#fff;
+ padding:2px 26px 10px;border-radius:999px;font-size:clamp(16px,3.6vw,22px);line-height:1.9;border:1.5px solid rgba(255,215,94,.75);
+ white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#speedo{position:absolute;bottom:18px;right:16px;width:118px;height:118px;border-radius:50%;
+ background:radial-gradient(circle at 50% 42%,rgba(20,26,22,.92),rgba(8,12,10,.94));border:3px solid rgba(255,255,255,.75);
+ color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#speedVal{font-size:38px;font-weight:700;line-height:1;font-family:Arial,sans-serif}
+#speedo small{font-size:13px;opacity:.85;line-height:1.8}
+#actionBtn{position:absolute;bottom:150px;right:22px;pointer-events:auto;display:none;
+ font-family:inherit;font-size:19px;font-weight:700;color:#06351f;background:linear-gradient(180deg,#ffe082,#ffb52e);
+ border:none;border-radius:999px;padding:6px 30px 12px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#joyBase{position:absolute;bottom:34px;left:30px;width:128px;height:128px;border-radius:50%;
+ background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.5);pointer-events:auto;display:none;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);
+ background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#pedals{position:absolute;bottom:150px;right:24px;display:none;gap:12px;pointer-events:auto}
+.pedal{width:72px;height:72px;border-radius:50%;border:2.5px solid rgba(255,255,255,.85);color:#fff;font-size:27px;
+ display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+#pedalGas{background:rgba(14,140,70,.82)} #pedalBrake{background:rgba(190,40,40,.85)}
+#steerBtns{position:absolute;bottom:34px;left:30px;display:none;gap:12px;pointer-events:auto}
+.steer{width:66px;height:66px;border-radius:50%;background:rgba(6,53,31,.78);border:2.5px solid rgba(255,255,255,.85);
+ color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+#pauseOverlay{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+ background:rgba(4,32,19,.78);color:#fff;text-align:center;padding:20px}
+#pauseOverlay h2{font-size:40px;line-height:1.7}
+.pbtn{font-family:inherit;font-size:21px;font-weight:700;color:#06351f;background:linear-gradient(180deg,#ffe082,#ffb52e);
+ border:none;border-radius:999px;padding:8px 42px 14px;cursor:pointer;min-width:240px}
+.pbtn.alt{background:rgba(255,255,255,.92)}
+#toast{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(6,53,31,.82);color:#fff;
+ padding:2px 26px 10px;border-radius:999px;font-size:17px;line-height:1.9;display:none;white-space:nowrap;
+ border:1.5px solid rgba(255,215,94,.7)}
+@media (max-width:700px){#placeName{top:128px}#minimapWrap{width:108px;height:108px}#speedo{width:96px;height:96px}#speedVal{font-size:30px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="loading">
+  <h1>کوہاٹ</h1>
+  <p id="loadText">شہر بن رہا ہے… بازار، مسجد، ٹانڈہ ڈیم اور سرنگ</p>
+  <div id="loadbar"><div id="loadfill"></div></div>
+  <button id="startBtn">کھیل شروع کریں ▶</button>
+  <div class="controlsBox" id="controlsBox">
+    🚶 چلنا: WASD یا جوائے اسٹک &nbsp;•&nbsp; 🏃 دوڑنا: Shift<br>
+    🛺 گاڑی/رکشہ میں بیٹھنا: E &nbsp;•&nbsp; 🚗 چلانا: WASD / تیر کے بٹن<br>
+    📷 کیمرہ: ماؤس گھسیٹیں یا انگلی پھیریں
+  </div>
+</div>
+
+<div id="hud">
+  <div id="minimapWrap"><canvas id="minimap" width="296" height="296"></canvas></div>
+  <div id="placeName">کوہاٹ بازار</div>
+  <div id="topBtns">
+    <button class="hbtn" id="langBtn" title="Language">EN</button>
+    <button class="hbtn" id="soundBtn" title="Sound">🔊</button>
+    <button class="hbtn" id="camBtn" title="Camera">📷</button>
+    <button class="hbtn" id="pauseBtn" title="Pause">⏸</button>
+  </div>
+  <div id="speedo"><div id="speedVal">0</div><small>کلومیٹر/گھنٹہ</small></div>
+  <button id="actionBtn">بیٹھیں</button>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="pedals"><div class="pedal" id="pedalBrake">🛑</div><div class="pedal" id="pedalGas">▲</div></div>
+  <div id="steerBtns"><div class="steer" id="steerR">▶</div><div class="steer" id="steerL">◀</div></div>
+  <div id="toast"></div>
+</div>
+
+<div id="pauseOverlay">
+  <h2>وقفہ</h2>
+  <button class="pbtn" id="resumeBtn">کھیل جاری رکھیں</button>
+  <button class="pbtn alt" id="restartBtn">شروع سے آغاز</button>
+  <div class="controlsBox">🚶 WASD چلنا • Shift دوڑنا • E گاڑی میں بیٹھنا/اترنا<br>🚗 WASD گاڑی چلانا • Space بریک • H ہارن • C کیمرہ</div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"./lib/three.module.js"}}
+</script>
+<script src="assets.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
