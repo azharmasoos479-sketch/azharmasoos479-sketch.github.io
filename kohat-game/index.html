@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕌</text></svg>">
-<title>کوہاٹ — Kohat City Game</title>
-<meta name="description" content="کوہاٹ شہر کی اوپن ورلڈ گیم — بازار، مسجد، ٹانڈہ ڈیم، کوہاٹ سرنگ، رکشہ اور گاڑی چلائیں۔">
-<link rel="stylesheet" href="font.css">
+<title>Kohat City Game — Open World</title>
+<meta name="description" content="Open-world Kohat city game — bazaar, mosque, Tanda Dam, Kohat Tunnel, drive rickshaws and cars.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b2e1f;font-family:'Noto Nastaliq Urdu',serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b2e1f;font-family:Arial,Helvetica,sans-serif}
 #game{position:fixed;inset:0}
 canvas{display:block}
 #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -70,28 +69,27 @@ canvas{display:block}
 <div id="game"></div>
 
 <div id="loading">
-  <h1>کوہاٹ</h1>
-  <p id="loadText">شہر بن رہا ہے… بازار، مسجد، ٹانڈہ ڈیم اور سرنگ</p>
+  <h1>KOHAT</h1>
+  <p id="loadText">Building the city… Bazaar, Mosque, Tanda Dam and Tunnel</p>
   <div id="loadbar"><div id="loadfill"></div></div>
-  <button id="startBtn">کھیل شروع کریں ▶</button>
+  <button id="startBtn">Start Playing ▶</button>
   <div class="controlsBox" id="controlsBox">
-    🚶 چلنا: WASD یا جوائے اسٹک &nbsp;•&nbsp; 🏃 دوڑنا: Shift<br>
-    🛺 گاڑی/رکشہ میں بیٹھنا: E &nbsp;•&nbsp; 🚗 چلانا: WASD / تیر کے بٹن<br>
-    📷 کیمرہ: ماؤس گھسیٹیں یا انگلی پھیریں
+    🚶 Walk: WASD / Joystick &nbsp;•&nbsp; 🏃 Run: Shift<br>
+    🛺 Get in vehicle: E &nbsp;•&nbsp; 🚗 Drive: WASD / Arrow keys<br>
+    📷 Camera: drag mouse or swipe
   </div>
 </div>
 
 <div id="hud">
   <div id="minimapWrap"><canvas id="minimap" width="296" height="296"></canvas></div>
-  <div id="placeName">کوہاٹ بازار</div>
+  <div id="placeName">Kohat Bazaar</div>
   <div id="topBtns">
-    <button class="hbtn" id="langBtn" title="Language">EN</button>
     <button class="hbtn" id="soundBtn" title="Sound">🔊</button>
     <button class="hbtn" id="camBtn" title="Camera">📷</button>
     <button class="hbtn" id="pauseBtn" title="Pause">⏸</button>
   </div>
-  <div id="speedo"><div id="speedVal">0</div><small>کلومیٹر/گھنٹہ</small></div>
-  <button id="actionBtn">بیٹھیں</button>
+  <div id="speedo"><div id="speedVal">0</div><small>km/h</small></div>
+  <button id="actionBtn">Get In</button>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="pedals"><div class="pedal" id="pedalBrake">🛑</div><div class="pedal" id="pedalGas">▲</div></div>
   <div id="steerBtns"><div class="steer" id="steerR">▶</div><div class="steer" id="steerL">◀</div></div>
@@ -99,10 +97,10 @@ canvas{display:block}
 </div>
 
 <div id="pauseOverlay">
-  <h2>وقفہ</h2>
-  <button class="pbtn" id="resumeBtn">کھیل جاری رکھیں</button>
-  <button class="pbtn alt" id="restartBtn">شروع سے آغاز</button>
-  <div class="controlsBox">🚶 WASD چلنا • Shift دوڑنا • E گاڑی میں بیٹھنا/اترنا<br>🚗 WASD گاڑی چلانا • Space بریک • H ہارن • C کیمرہ</div>
+  <h2>Paused</h2>
+  <button class="pbtn" id="resumeBtn">Resume</button>
+  <button class="pbtn alt" id="restartBtn">Restart</button>
+  <div class="controlsBox">🚶 WASD Walk • Shift Run • E Get in/out<br>🚗 WASD Drive • Space Brake • H Horn • C Camera</div>
 </div>
 
 <script type="importmap">

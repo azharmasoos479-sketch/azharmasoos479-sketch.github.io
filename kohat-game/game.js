@@ -4,13 +4,9 @@ import * as BufferGeometryUtils from './lib/BufferGeometryUtils.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-let lang = 'ur';
+let lang = 'en';
 const T = {
-  ur:{loading:'شہر بن رہا ہے… بازار، مسجد، ٹانڈہ ڈیم اور سرنگ',start:'کھیل شروع کریں ▶',sit:'🛺 بیٹھیں',exit:'اتریں',
-      speed:'کلومیٹر/گھنٹہ',pause:'وقفہ',resume:'کھیل جاری رکھیں',restart:'شروع سے آغاز',
-      places:{bazaar:'کوہاٹ بازار',mosque:'جامع مسجد کوہاٹ',dam:'ٹانڈہ ڈیم',tunnel:'کوہاٹ سرنگ',togh:'توغ بالا',
-              chowk:'کوہاٹ چوک',residential:'رہائشی علاقہ',fields:'کھیت',pump:'پیٹرول پمپ',city:'کوہاٹ شہر'}},
-  en:{loading:'Building the city… bazaar, mosque, Tanda Dam and tunnel',start:'Start Playing ▶',sit:'🛺 Get In',exit:'Get Out',
+  en:{loading:'Building the city… Bazaar, Mosque, Tanda Dam and Tunnel',start:'Start Playing ▶',sit:'🛺 Get In',exit:'Get Out',
       speed:'km/h',pause:'Paused',resume:'Resume',restart:'Restart',
       places:{bazaar:'Kohat Bazaar',mosque:'Jamia Masjid Kohat',dam:'Tanda Dam',tunnel:'Kohat Tunnel',togh:'Togh Bala',
               chowk:'Kohat Chowk',residential:'Residential Area',fields:'Fields',pump:'Petrol Pump',city:'Kohat City'}}
@@ -23,18 +19,18 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.04;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 $('game').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xcfe4f2, 260, 980);
+scene.fog = new THREE.Fog(0xc8d8e2, 220, 900);
 const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, 0.1, 2400);
 
 // sky dome gradient
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1150, 24, 14), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite:false, fog:false,
-  uniforms:{top:{value:new THREE.Color(0x2e7cd6)},mid:{value:new THREE.Color(0x9fd0f2)},bot:{value:new THREE.Color(0xf6e3c0)}},
+  uniforms:{top:{value:new THREE.Color(0x3d7ab8)},mid:{value:new THREE.Color(0xa8c8de)},bot:{value:new THREE.Color(0xe9dcbc)}},
   vertexShader:'varying vec3 vP; void main(){vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:`varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bot;
     void main(){float h=normalize(vP).y; vec3 c=h>0.18?mix(mid,top,smoothstep(0.18,0.75,h)):mix(bot,mid,smoothstep(-0.05,0.18,h));
@@ -84,9 +80,11 @@ function makeSignTexture(text, bg='#0a5c36', fg='#ffffff', sub=''){
   g.fillStyle=bg; g.fillRect(0,0,1024,256);
   g.strokeStyle='rgba(255,215,94,0.95)'; g.lineWidth=10; g.strokeRect(14,14,996,228);
   g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
-  g.font='700 88px "Noto Nastaliq Urdu", serif';
+  g.font='800 92px Arial, Helvetica, sans-serif';
+  let fs=92; g.font=`800 ${fs}px Arial, Helvetica, sans-serif`;
+  while(g.measureText(text).width>920&&fs>30){fs-=6;g.font=`800 ${fs}px Arial, Helvetica, sans-serif`;}
   g.fillText(text, 512, sub?96:138);
-  if(sub){ g.font='700 52px "Noto Nastaliq Urdu", serif'; g.fillStyle='#ffd75e'; g.fillText(sub,512,196); }
+  if(sub){ g.font='700 54px Arial, Helvetica, sans-serif'; g.fillStyle='#ffd75e'; g.fillText(sub,512,196); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
 }
 function flagTexture(){
@@ -175,13 +173,17 @@ function mergeStatic(model, keepFn){
   }
   return model;
 }
+const TEMPLATES={};
 function cloneModel(name){
-  const inner = MODELS[name].clone(true);
-  inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
-  mergeStatic(inner, KEEP[name]);
-  inner.rotation.y=Math.PI;            // Blender front (+Y) arrives as -Z; flip to +Z
-  const wrap=new THREE.Group(); wrap.add(inner);
-  return wrap;
+  if(!TEMPLATES[name]){
+    const inner = MODELS[name].clone(true);
+    inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+    mergeStatic(inner, KEEP[name]);
+    inner.rotation.y=Math.PI;          // Blender front (+Y) arrives as -Z; flip to +Z
+    const wrap=new THREE.Group(); wrap.add(inner);
+    TEMPLATES[name]=wrap;
+  }
+  return TEMPLATES[name].clone(true);
 }
 function recolor(model, matName, hex){
   model.traverse(o=>{ if(o.isMesh && o.material && (o.material.name===matName || o.userData.matName===matName)){
@@ -281,13 +283,13 @@ function buildRoads(){
 
 // ---------- city ----------
 const shopNames=[
- ['کوہاٹ جنرل سٹور','#0a5c36'],['مدینہ کلاتھ ہاؤس','#7a1f3d'],['اظہر موبائل شاپ','#14467c'],
- ['حاجی نان شاپ','#8a4b08'],['المدینہ ہوٹل','#5b2a86'],['خیبر چائے خانہ','#0d6e6e'],
- ['پاکستان سپورٹس','#14632e'],['نورانی کتاب گھر','#6e3b12'],['شاہین الیکٹرک سٹور','#283593'],
- ['گلاب مٹھائی شاپ','#ad1457'],['کوہاٹ میڈیکل سٹور','#00695c'],['رحمت اللہ جیولرز','#7a5c00'],
- ['فرنٹیئر شوز','#4e342e'],['المکہ ٹریڈرز','#1b5e20'],['چنار بیکری','#bf360c'],
- ['وطن ٹیلرز','#4527a0'],['اقبال سپر سٹور','#006064'],['حیدر آٹو پارٹس','#37474f'],
- ['زمزم کولڈ ڈرنکس','#0277bd'],['گلشن کباب ہاؤس','#827717']];
+ ['KOHAT GENERAL STORE','#0a5c36'],['MADINA CLOTH HOUSE','#7a1f3d'],['AZHAR MOBILE SHOP','#14467c'],
+ ['HAJI NAAN SHOP','#8a4b08'],['AL MADINA HOTEL','#5b2a86'],['KHYBER TEA HOUSE','#0d6e6e'],
+ ['PAKISTAN SPORTS','#14632e'],['NOORANI BOOK HOUSE','#6e3b12'],['SHAHEEN ELECTRIC','#283593'],
+ ['GULAB SWEETS','#ad1457'],['KOHAT MEDICAL STORE','#00695c'],['RAHMAT JEWELLERS','#7a5c00'],
+ ['FRONTIER SHOES','#4e342e'],['AL MAKKAH TRADERS','#1b5e20'],['CHINAR BAKERY','#bf360c'],
+ ['WATAN TAILORS','#4527a0'],['IQBAL SUPER STORE','#006064'],['HAIDER AUTO PARTS','#37474f'],
+ ['ZAMZAM COLD DRINKS','#0277bd'],['GULSHAN KABAB HOUSE','#827717']];
 const shopBodyCols=[0xe8dcc0,0xdcc7a8,0xcfd8c8,0xe6cfae,0xd8c4b8,0xe3d3ae,0xe9ddc4,0xdccdb4];
 
 function buildCity(){
@@ -319,18 +321,18 @@ function buildCity(){
     }
   }
   // plaza buildings at corners
-  const plazas=[[-30,34,Math.PI,'کوہاٹ پلازہ'],[32,34,Math.PI,'اظہر ٹیکنالوجیز'],[-34,-118,Math.PI/2,'خیبر پلازہ'],
-                [120,-34,-Math.PI/2,'مدینہ پلازہ'],[-120,36,Math.PI/2,'شاہین پلازہ'],[36,118,0,'وطن پلازہ']];
+  const plazas=[[-30,34,Math.PI,'KOHAT PLAZA'],[32,34,Math.PI,'AZHAR TECHNOLOGIES'],[-34,-118,Math.PI/2,'KHYBER PLAZA'],
+                [120,-34,-Math.PI/2,'MADINA PLAZA'],[-120,36,Math.PI/2,'SHAHEEN PLAZA'],[36,118,0,'WATAN PLAZA']];
   for(const [x,z,r,nm] of plazas){
     const p=place('plaza',x,z,r,1,[5.8,4.8]);
-    setSign(p,nm,'#0a3d24','#ffffff','کوہاٹ');
+    setSign(p,nm,'#0a3d24','#ffffff','KOHAT');
     recolor(p,'plazabody',pick([0xd8cbb2,0xcabfa8,0xd4c8bc]));
   }
   // --- mosque NW of chowk facing bazaar ---
   const mosque=place('mosque',-46,-54,0,1.12,[14.5,11]);
   // mosque sign board on gate arch
   const msb=new THREE.Mesh(new THREE.PlaneGeometry(9,1.7),
-    new THREE.MeshStandardMaterial({map:makeSignTexture('جامع مسجد کوہاٹ','#0a5c36','#ffffff','اللہ اکبر'),roughness:0.6}));
+    new THREE.MeshStandardMaterial({map:makeSignTexture('JAMIA MASJID KOHAT','#0a5c36','#ffffff','ALLAH AKBAR'),roughness:0.6}));
   msb.position.set(-46,4.9,-54+12.4); scene.add(msb);
   const plazaFloor=new THREE.Mesh(new THREE.PlaneGeometry(38,30),
     new THREE.MeshStandardMaterial({color:0xd8cfb8,roughness:0.95}));
@@ -368,13 +370,13 @@ function buildCity(){
   }
   // petrol pump NE
   const pump=place('petrolpump',96,-40,-Math.PI/2,1,[5,4]);
-  setSign(pump,'کوہاٹ پیٹرول پمپ','#0a5c36','#ffffff','PSO');
+  setSign(pump,'KOHAT PETROL PUMP','#0a5c36','#ffffff','PSO');
   // welcome arch west entrance
-  buildWelcomeArch(-168,0,Math.PI/2,'کوہاٹ میں خوش آمدید','WELCOME TO KOHAT');
-  buildWelcomeArch(0,168,0,'توغ بالا','TOGH BALA • KOHAT');
+  buildWelcomeArch(-168,0,Math.PI/2,'WELCOME TO KOHAT','KPK • PAKISTAN');
+  buildWelcomeArch(0,168,0,'TOGH BALA','KOHAT • KPK');
   // signposts
-  const signs=[[-20,-9.5,0.4,'ٹانڈہ ڈیم ←','کوہاٹ سرنگ →'],[27,10.5,Math.PI+0.3,'بازار','جامع مسجد'],
-               [-9.5,120,1.2,'توغ بالا ↓','کوہاٹ شہر ↑'],[150,-9.5,-0.4,'کوہاٹ سرنگ →','پشاور']];
+  const signs=[[-20,-9.5,0.4,'TANDA DAM','KOHAT TUNNEL'],[27,10.5,Math.PI+0.3,'BAZAAR','JAMIA MASJID'],
+               [-9.5,120,1.2,'TOGH BALA','KOHAT CITY'],[150,-9.5,-0.4,'KOHAT TUNNEL','PESHAWAR']];
   for(const [x,z,r,a,b] of signs){
     const sp=place('signpost',x,z,r,1.15);
     setSign(sp,a,'#0a5c36','#ffffff','','SignBoard');
@@ -458,15 +460,15 @@ function buildBazaarDetail(){
     }
   }
   // Urdu posters on shop walls
-  const posterTexts=[['جلسہ عام','#7a1f3d'],['داخلہ جاری ہے','#14467c'],['کوہاٹ میلہ','#8a4b08'],
-                     ['کرکٹ ٹورنامنٹ','#14532d'],['نئی دکان','#5b2a86'],['موبائل مرمت','#00695c']];
+  const posterTexts=[['PUBLIC JALSA','#7a1f3d'],['ADMISSIONS OPEN','#14467c'],['KOHAT MELA','#8a4b08'],
+                     ['CRICKET TOURNAMENT','#14532d'],['NEW SHOP','#5b2a86'],['MOBILE REPAIR','#00695c']];
   let pi=0;
   for(let x=-104;x<=104;x+=16){
     if(Math.abs(x)<22) continue;
     const side=(pi%2)?1:-1;
     const [txt,bg]=posterTexts[pi++%posterTexts.length];
     const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.3),
-      new THREE.MeshStandardMaterial({map:makeSignTexture(txt,bg,'#ffffff','کوہاٹ'),roughness:0.9}));
+      new THREE.MeshStandardMaterial({map:makeSignTexture(txt,bg,'#ffffff','KOHAT'),roughness:0.9}));
     poster.position.set(x+rand(-2,2),2.1,side*10.32);
     poster.rotation.y=side<0?0:Math.PI; poster.rotation.z=rand(-0.03,0.03);
     scene.add(poster);
@@ -521,7 +523,7 @@ function buildDam(){
   // dam wall on SE shore
   const dam=place('dam',-148,-150,Math.PI*0.78,1.05,[26,3]);
   const dsb=new THREE.Mesh(new THREE.PlaneGeometry(13,2.1),
-    new THREE.MeshStandardMaterial({map:makeSignTexture('ٹانڈہ ڈیم','#0a5c36','#ffffff','TANDA DAM • KOHAT'),roughness:0.6}));
+    new THREE.MeshStandardMaterial({map:makeSignTexture('TANDA DAM','#0a5c36','#ffffff','KOHAT'),roughness:0.6}));
   dsb.position.set(-138,11.6,-140); dsb.rotation.y=Math.PI*0.78; scene.add(dsb);
   // palms + benches around shore
   for(let i=0;i<16;i++){ const a=rand(-0.4,2.4);
@@ -537,7 +539,7 @@ function buildTunnelArea(){
   const m=place('mountain',372,0,0.6,2.6);
   m.position.y=-2;
   const t=place('tunnel',266,0,-Math.PI/2,1.35,[4,16]);
-  setSign(t,'کوہاٹ سرنگ','#0a5c36','#ffffff','KOHAT TUNNEL');
+  setSign(t,'KOHAT TUNNEL','#0a5c36','#ffffff','KPK • PAKISTAN');
   addFlag(262,13.5,-9.5,1.0,0.2); addFlag(262,13.5,9.5,1.0,-0.2);
   for(let i=0;i<14;i++) place('tree',rand(225,258),pick([-1,1])*rand(16,55),rand(0,6),rand(0.9,1.4));
 }
@@ -594,7 +596,7 @@ const npcs=[];
 function buildNPCs(){
   const cols=[[0xffffff,0x1c2733],[0xdfe9f5,0x3a2a1a],[0xf3e5c8,0x14532d],[0xe8f0e4,0x4a1f2b],
               [0xf7f3e8,0x283593],[0xe4eef7,0x5d4037],[0xffffff,0x6d4c00],[0xf0e6da,0x263238]];
-  for(let i=0;i<30;i++){
+  for(let i=0;i<44;i++){
     const [k,v]=pick(cols);
     const ch=makeCharacter(k,v,pick([0xffffff,0xffffff,0xf3ead6,0x14532d]),Math.random()<0.45);
     const onMain=Math.random()<0.72;
@@ -622,11 +624,11 @@ function updateNPCs(dt){
 // ---------- vehicles ----------
 const vehicles=[];   // drivable
 const vehicleDefs={
-  rickshaw:{maxSpeed:21,accel:11,turn:1.9,radius:1.25,seatY:0,camDist:8.5,camH:3.6,name:'رکشہ'},
-  car:{maxSpeed:34,accel:15,turn:1.55,radius:1.5,seatY:0,camDist:10,camH:4,name:'گاڑی'},
-  pickup:{maxSpeed:29,accel:13,turn:1.4,radius:1.7,seatY:0,camDist:11,camH:4.4,name:'پک اپ'},
-  truck:{maxSpeed:24,accel:9,turn:1.05,radius:2.6,seatY:0,camDist:15,camH:6,name:'ٹرک'},
-  bus:{maxSpeed:26,accel:10,turn:1.1,radius:2.7,seatY:0,camDist:16,camH:6.2,name:'بس'}
+  rickshaw:{maxSpeed:21,accel:11,turn:1.9,radius:1.25,seatY:0,camDist:8.5,camH:3.6,name:'Rickshaw'},
+  car:{maxSpeed:34,accel:15,turn:1.55,radius:1.5,seatY:0,camDist:10,camH:4,name:'Car'},
+  pickup:{maxSpeed:29,accel:13,turn:1.4,radius:1.7,seatY:0,camDist:11,camH:4.4,name:'Pickup'},
+  truck:{maxSpeed:24,accel:9,turn:1.05,radius:2.6,seatY:0,camDist:15,camH:6,name:'Truck'},
+  bus:{maxSpeed:26,accel:10,turn:1.1,radius:2.7,seatY:0,camDist:16,camH:6.2,name:'Bus'}
 };
 function addVehicle(type,x,z,rotY,colors={}){
   const m=cloneModel(type); m.position.set(x,0,z); m.rotation.y=rotY; scene.add(m);
@@ -651,30 +653,39 @@ function buildVehicles(){
   addVehicle('truck',-6.5,104,Math.PI,{truckcab:0xdc2626});
   addVehicle('bus',118,6.5,Math.PI/2,{});
   addVehicle('car',96,-26,-Math.PI/2,{carbody:0xfacc15});   // at petrol pump
-  // traffic (AI loop on rectangle roads)
+  // traffic (AI loops, busy both directions)
   const trafficDefs=[['car',0xc0c6cc],['rickshaw',0x0a7a3c],['car',0x334155],['pickup',0x2563eb],
-                     ['rickshaw',0xd97706],['car',0x7f1d1d],['bus',null],['car',0xe2e8f0]];
+                     ['rickshaw',0xd97706],['car',0x7f1d1d],['bus',null],['car',0xe2e8f0],
+                     ['rickshaw',0xb91c1c],['car',0x0f766e],['truck',0xdc2626],['car',0xfacc15],
+                     ['rickshaw',0x1d4ed8],['pickup',0xea580c],['car',0xffffff],['bus',null],
+                     ['car',0x64748b],['rickshaw',0x15803d],['car',0x991b1b],['truck',0x0a7a3c],
+                     ['car',0x1e3a8a],['rickshaw',0xd97706],['pickup',0x15803d],['car',0xd6d3cd],
+                     ['bus',null],['car',0x374151]];
   trafficDefs.forEach(([type,col],i)=>{
-    const colors= type==='car'?{carbody:col}: type==='rickshaw'?{rickbody:col}: type==='pickup'?{pickbody:col}:{};
+    const colors= type==='car'?{carbody:col}: type==='rickshaw'?{rickbody:col}:
+                  type==='pickup'?{pickbody:col}: type==='truck'?{truckcab:col}:{};
     const v=addVehicle(type,0,0,0,colors);
-    v.traffic=true; v.routeT=i/trafficDefs.length; v.routeSpeed=rand(8.5,12.5);
+    v.traffic=true; v.route=i%3; v.routeT=(i*0.618)%1; v.routeSpeed=rand(8,13);
+    if(type==='bus'||type==='truck') v.routeSpeed=rand(6.5,9);
   });
 }
 // rectangular traffic route: main road + side roads (right-hand-ish lanes)
-const ROUTE=[[-150,-4.2],[150,-4.2],[154,0],[150,4.2],[-150,4.2],[-154,0]];
-function routePoint(t){
-  // perimeter param
-  const pts=ROUTE; let total=0; const segs=[];
+const ROUTES=[
+  [[-190,-4.2],[190,-4.2],[196,0],[190,4.2],[-190,4.2],[-196,0]],          // main bazaar road
+  [[-4.2,190],[-4.2,-190],[0,-196],[4.2,-190],[4.2,190],[0,196]],          // north-south road
+  [[-130,-125.8],[130,-125.8],[134.2,-130],[134.2,130],[130,134.2],[-130,134.2],[-134.2,130],[-134.2,-130]] // ring
+];
+function routePoint(route,t){
+  const pts=ROUTES[route]; let total=0; const segs=[];
   for(let i=0;i<pts.length;i++){ const a=pts[i],b=pts[(i+1)%pts.length];
     const l=Math.hypot(b[0]-a[0],b[1]-a[1]); segs.push(l); total+=l; }
   let d=((t%1)+1)%1*total;
   for(let i=0;i<pts.length;i++){ if(d<=segs[i]){ const a=pts[i],b=pts[(i+1)%pts.length];
       const f=segs[i]?d/segs[i]:0;
-      return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f, heading:Math.atan2(b[0]-a[0],b[1]-a[1])}; }
+      return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f, heading:Math.atan2(b[0]-a[0],b[1]-a[1]), len:total}; }
     d-=segs[i]; }
-  return {x:0,z:0,heading:0};
+  return {x:0,z:0,heading:0,len:total};
 }
-const ROUTE_LEN=(()=>{let t=0;for(let i=0;i<ROUTE.length;i++){const a=ROUTE[i],b=ROUTE[(i+1)%ROUTE.length];t+=Math.hypot(b[0]-a[0],b[1]-a[1]);}return t;})();
 function updateTraffic(dt){
   for(const v of vehicles){ if(!v.traffic) continue;
     // slow down if player vehicle ahead
@@ -682,12 +693,17 @@ function updateTraffic(dt){
     if(player.vehicle){ const dx=player.vehicle.model.position.x-v.model.position.x;
       const dz=player.vehicle.model.position.z-v.model.position.z;
       if(dx*dx+dz*dz<170) sp=Math.min(sp,Math.abs(player.vehicle.speed)+1.5); }
-    v.routeT += sp*dt/ROUTE_LEN; v.speed=sp;
-    const p=routePoint(v.routeT);
+    const p0=routePoint(v.route,v.routeT);
+    v.routeT += sp*dt/p0.len; v.speed=sp;
+    const p=routePoint(v.route,v.routeT);
     v.model.position.set(p.x,0,p.z);
     let dh=p.heading-v.heading; while(dh>Math.PI)dh-=Math.PI*2; while(dh<-Math.PI)dh+=Math.PI*2;
     v.heading+=dh*Math.min(1,dt*3.2); v.model.rotation.y=v.heading;
     spinWheels(v,dt);
+    if(audioCtx&&soundOn&&Math.random()<dt*0.012){
+      const d=v.model.position.distanceTo(player.pos);
+      if(d<55) horn();
+    }
   }
 }
 const _wq=new THREE.Quaternion(), _wz=new THREE.Vector3(0,0,1);
@@ -853,19 +869,18 @@ function toggleVehicle(){
     collide(player.pos,0.55);
     player.heading=v.heading; player.vehicle=null;
     player.ch.model.visible=true;
-    toast(lang==='ur'?'گاڑی سے اتر گئے':'You got out');
+    toast('You got out');
   } else {
     const v=nearestVehicle(); if(!v) return;
     player.vehicle=v; player.ch.model.visible=false;
     player.camYaw=v.heading+Math.PI;
-    toast((lang==='ur'?'اب آپ چلا رہے ہیں: ':'Now driving: ')+v.def.name);
+    toast('Now driving: '+v.def.name);
     horn();
   }
   refreshTouchUI();
 }
 function cycleCam(){ player.camMode=(player.camMode+1)%3;
-  toast(lang==='ur'?['قریبی کیمرہ','دور کا کیمرہ','اونچا کیمرہ'][player.camMode]
-                   :['Close camera','Far camera','High camera'][player.camMode]); }
+  toast(['Close camera','Far camera','High camera'][player.camMode]); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block';
   clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2400); }
 
@@ -1035,19 +1050,7 @@ $('restartBtn').addEventListener('click',()=>{
 $('camBtn').addEventListener('click',cycleCam);
 $('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn;
   $('soundBtn').textContent=soundOn?'🔊':'🔇'; if(soundOn)initAudio(); });
-$('langBtn').addEventListener('click',()=>{
-  lang=lang==='ur'?'en':'ur';
-  document.documentElement.lang=lang;
-  document.documentElement.dir=lang==='ur'?'rtl':'ltr';
-  $('langBtn').textContent=lang==='ur'?'EN':'اردو';
-  $('loadText').textContent=T[lang].loading;
-  $('startBtn').textContent=T[lang].start;
-  document.querySelector('#speedo small').textContent=T[lang].speed;
-  document.querySelector('#pauseOverlay h2').textContent=T[lang].pause;
-  $('resumeBtn').textContent=T[lang].resume;
-  $('restartBtn').textContent=T[lang].restart;
-  updateActionBtn();
-});
+
 
 // ---------- environment animation ----------
 function updateEnvironment(dt,t){
@@ -1094,16 +1097,16 @@ addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight;
 
 // ---------- boot ----------
 async function boot(){
-  try{ await document.fonts.load('700 100px "Noto Nastaliq Urdu"'); }catch(e){}
-  await loadAssets(f=>{ $('loadfill').style.width=Math.round(f*88)+'%'; });
+  
+  await loadAssets(f=>{ $('loadfill').style.width=Math.round(f*88)+'%'; }); 
   buildCity(); $('loadfill').style.width='94%';
-  buildNPCs(); buildVehicles(); buildAircraft(); buildPlayer();
+  buildNPCs(); buildVehicles(); buildAircraft(); buildPlayer(); 
   $('loadfill').style.width='100%';
   // screenshot / test hooks
   const shot=params.get('shot');
   if(shot) applyShot(shot);
   if(params.get('auto')==='1'||shot){ startGame(); }
-  else { $('loadText').textContent=lang==='ur'?'کوہاٹ تیار ہے! بازار، مسجد، ٹانڈہ ڈیم، سرنگ — جہاں چاہیں گھومیں':'Kohat is ready! Bazaar, mosque, Tanda Dam, tunnel — roam anywhere';
+  else { $('loadText').textContent='Kohat is ready! Bazaar, Mosque, Tanda Dam, Tunnel — roam anywhere';
     $('startBtn').style.display='block'; }
   window.__game={player,vehicles,npcs,scene,camera,renderer,THREE,
     get started(){return started;}, toggleVehicle, nearestVehicle};
@@ -1114,7 +1117,7 @@ function startGame(){
   $('loading').style.display='none'; $('hud').style.display='block';
   initAudio(); refreshTouchUI(); drawMinimap();
   camPos.set(player.pos.x+Math.sin(player.camYaw)*9,5,player.pos.z+Math.cos(player.camYaw)*9);
-  toast(lang==='ur'?'کوہاٹ میں خوش آمدید! قریب کھڑا رکشہ چلائیں 🛺':'Welcome to Kohat! Drive the rickshaw nearby');
+  toast('Welcome to Kohat! Drive the rickshaw nearby');
 }
 $('startBtn').addEventListener('click',startGame);
 
@@ -1135,4 +1138,4 @@ function applyShot(shot){
   if(player.ch){ player.ch.model.position.copy(player.pos); player.ch.model.rotation.y=s.h; }
 }
 boot().catch(err=>{ console.error(err);
-  $('loadText').textContent='خرابی: '+err.message; });
+  $('loadText').textContent='Error: '+err.message; });
