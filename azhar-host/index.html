@@ -103,7 +103,6 @@ html[lang=en] .plan.pop::after{content:"Most popular"}
   <button data-t="gen"><span class="ic">✨</span><span data-ur="نام بنائیں" data-en="Name generator">نام بنائیں</span></button>
   <button data-t="dns"><span class="ic">🧭</span><span data-ur="DNS / SSL" data-en="DNS / SSL">DNS / SSL</span></button>
   <button data-t="free"><span class="ic">🎁</span><span data-ur="فری ڈومین" data-en="Free domain">فری ڈومین</span></button>
-  <button data-t="mydom"><span class="ic">👑</span><span data-ur="میری ڈومین سروس" data-en="My domain service">میری ڈومین سروس</span></button>
   <button data-t="plans"><span class="ic">💎</span><span data-ur="پلانز" data-en="Plans">پلانز</span></button>
   <button data-t="guide"><span class="ic">🚀</span><span data-ur="لائیو کریں" data-en="Go live">لائیو کریں</span></button>
  </nav>
@@ -287,55 +286,6 @@ html[lang=en] .plan.pop::after{content:"Most popular"}
 </section>
 
 
-<!-- MY DOMAIN SERVICE -->
-<section class="page" id="tab-mydom">
- <h1 data-ur="👑 میری ڈومین سروس" data-en="👑 My domain service">👑 میری ڈومین سروس</h1>
- <p class="mut" data-ur="ہماری اپنی مستقل ڈومین سروس — کسی اور کے محتاج نہیں۔ اپنا نام لیں، بالکل فری، اور آسانی سے اپنی ویب سائٹ کنیکٹ کریں۔ آپ کا پتہ بنے گا:" data-en="Our own permanent domain service — dependent on no one. Take your name, completely free, and connect your website easily. Your address will be:">ہماری اپنی مستقل ڈومین سروس — کسی اور کے محتاج نہیں۔ اپنا نام لیں، بالکل فری، اور آسانی سے اپنی ویب سائٹ کنیکٹ کریں۔ آپ کا پتہ بنے گا:</p>
- <div class="card" style="text-align:center">
-  <div class="mono" style="font-size:20px;font-weight:700" dir="ltr"><span id="mdPreview">yourname</span>.kohatsoft.eu.org</div>
-  <small data-ur="مثال: madrasa.kohatsoft.eu.org — ہر نام الگ، ہر نام آپ کا اپنا۔" data-en="Example: madrasa.kohatsoft.eu.org — every name separate, every name your own.">مثال: madrasa.kohatsoft.eu.org — ہر نام الگ، ہر نام آپ کا اپنا۔</small>
- </div>
- <div class="card" style="border-inline-start:5px solid var(--wait)">
-  <p><b data-ur="صاف بات:" data-en="Plain truth:">صاف بات:</b>
-  <span data-ur="مستقل ڈومین kohatsoft.eu.org کی منظوری کی درخواست جمع کی جا رہی ہے۔ منظوری آتے ہی یہ سارے نام اصل میں live ہو جائیں گے۔ تب تک آپ کا نام یہاں محفوظ رہتا ہے اور کنیکٹ کی پوری تیاری مکمل ہو جاتی ہے — جعلی «live ہو گیا» نہیں دکھایا جاتا۔" data-en="Approval for the permanent domain kohatsoft.eu.org is being applied for. Once approved, all these names go truly live. Until then your name stays reserved here and connection setup is fully prepared — no fake 'live' claims.">مستقل ڈومین kohatsoft.eu.org کی منظوری کی درخواست جمع کی جا رہی ہے۔ منظوری آتے ہی یہ سارے نام اصل میں live ہو جائیں گے۔ تب تک آپ کا نام یہاں محفوظ رہتا ہے اور کنیکٹ کی پوری تیاری مکمل ہو جاتی ہے — جعلی «live ہو گیا» نہیں دکھایا جاتا۔</span></p>
- </div>
- <div class="card">
-  <h2 data-ur="1) اپنا نام چیک کریں اور محفوظ کریں" data-en="1) Check and reserve your name">1) اپنا نام چیک کریں اور محفوظ کریں</h2>
-  <div class="row">
-   <div class="grow"><label data-ur="نام (انگریزی حروف، 3 تا 30)" data-en="Name (English letters, 3–30)">نام (انگریزی حروف، 3 تا 30)</label>
-   <input id="mdName" placeholder="madrasa" dir="ltr" oninput="mdPreviewUpdate()"></div>
-   <button onclick="mdCheck()" data-ur="دستیابی چیک کریں" data-en="Check availability">دستیابی چیک کریں</button>
-  </div>
-  <div id="mdCheckRes" style="margin-top:10px"></div>
-  <div class="row" style="margin-top:14px">
-   <div class="grow"><label data-ur="ویب سائٹ کہاں ہے؟" data-en="Where is your website?">ویب سائٹ کہاں ہے؟</label>
-   <select id="mdProvider" onchange="mdTargetHint()">
-    <option value="github">GitHub Pages</option><option value="vercel">Vercel</option>
-    <option value="netlify">Netlify</option><option value="firebase">Firebase</option>
-    <option value="other" data-ur="کوئی اور" data-en="Other">کوئی اور</option>
-   </select></div>
-   <div class="grow"><label data-ur="آپ کی ویب سائٹ کا موجودہ پتہ" data-en="Your website's current address">آپ کی ویب سائٹ کا موجودہ پتہ</label>
-   <input id="mdTarget" placeholder="yourname.github.io" dir="ltr"></div>
-   <button onclick="mdReserve()" data-ur="👑 نام محفوظ کریں — فری" data-en="👑 Reserve name — free">👑 نام محفوظ کریں — فری</button>
-  </div>
-  <small id="mdHint"></small>
- </div>
- <div class="card">
-  <h2 data-ur="2) ویب سائٹ کنیکٹ کرنا — آسان قدم" data-en="2) Connect your website — easy steps">2) ویب سائٹ کنیکٹ کرنا — آسان قدم</h2>
-  <ol>
-   <li data-ur="اوپر اپنا نام محفوظ کریں، آپ کو اپنا پتہ اور DNS ریکارڈ مل جائے گا۔" data-en="Reserve your name above; you get your address and the DNS record.">اوپر اپنا نام محفوظ کریں، آپ کو اپنا پتہ اور DNS ریکارڈ مل جائے گا۔</li>
-   <li data-ur="اپنی ویب سائٹ کی settings میں اپنا نیا پتہ لکھیں: GitHub Pages میں Settings ← Pages ← Custom domain، Vercel میں Settings ← Domains، Netlify میں Domain management، Firebase میں Hosting ← Add custom domain۔" data-en="Add your new address in your site's settings: GitHub Pages Settings → Pages → Custom domain, Vercel Settings → Domains, Netlify Domain management, Firebase Hosting → Add custom domain.">اپنی ویب سائٹ کی settings میں اپنا نیا پتہ لکھیں: GitHub Pages میں Settings ← Pages ← Custom domain، Vercel میں Settings ← Domains، Netlify میں Domain management، Firebase میں Hosting ← Add custom domain۔</li>
-   <li data-ur="جو DNS ریکارڈ نیچے آپ کے نام کے ساتھ دیا ہے، وہی ریکارڈ لگے گا — قسم، نام اور قدر Copy بٹن سے لے لیں۔" data-en="The DNS record shown with your name below is the one that will be added — copy its type, name and value.">جو DNS ریکارڈ نیچے آپ کے نام کے ساتھ دیا ہے، وہی ریکارڈ لگے گا — قسم، نام اور قدر Copy بٹن سے لے لیں۔</li>
-   <li data-ur="مستقل ڈومین کی منظوری آتے ہی ریکارڈ لگ جائے گا اور آپ کا پتہ اصل میں کھلنے لگے گا، فری SSL سمیت۔" data-en="Once the permanent domain is approved, the record is added and your address truly opens, with free SSL.">مستقل ڈومین کی منظوری آتے ہی ریکارڈ لگ جائے گا اور آپ کا پتہ اصل میں کھلنے لگے گا، فری SSL سمیت۔</li>
-  </ol>
- </div>
- <div class="card">
-  <div class="row" style="justify-content:space-between"><h2 data-ur="میرے محفوظ نام" data-en="My reserved names">میرے محفوظ نام</h2>
-  <span class="badge info" id="mdCount"></span></div>
-  <div class="row" style="margin-bottom:12px"><div class="grow"><input id="mdSearch" data-ur-ph="نام تلاش کریں…" data-en-ph="Search names…" placeholder="نام تلاش کریں…" oninput="renderMyDomains()"></div></div>
-  <div id="mdList"></div>
- </div>
-</section>
 
 <!-- PLANS -->
 <section class="page" id="tab-plans">
@@ -442,14 +392,13 @@ const L={
   dnsNone:'No records found',dnsFail:'DNS lookup failed',httpsOk:'HTTPS works ✓ (SSL is fine)',httpsNo:'HTTPS did not open — site may be down or SSL issue',
   searchFirst:'Type a name first',previewFirst:'Preview needs an index.html'}};
 const t=k=>L[lang][k]||k;
-let sites=[],favs=[],mydoms=[];
+let sites=[],favs=[];
 try{sites=JSON.parse(localStorage.getItem('ah_sites')||'[]')}catch(e){sites=[]}
 try{favs=JSON.parse(localStorage.getItem('ah_favs')||'[]')}catch(e){favs=[]}
-try{mydoms=JSON.parse(localStorage.getItem('ah_mydomains')||'[]')}catch(e){mydoms=[]}
 let cur=null,curFile=null,saveTimer=null;
 const starter=name=>'<!DOCTYPE html>\n<html lang="ur" dir="rtl"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+name+'</title>\n<style>body{font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;background:#f4f5fb;color:#1d1e20}h1{color:#673de6}.btn{display:inline-block;background:#673de6;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:600}</style></head>\n<body>\n<h1>السلام علیکم! '+name+'</h1>\n<p>میری ویب سائٹ لائیو ہے — Azhar Host سے، بالکل فری ہوسٹنگ۔</p>\n<a class="btn" href="https://wa.me/92XXXXXXXXXX">WhatsApp پر رابطہ کریں</a>\n</body></html>';
 if(!sites.length){sites=[{id:Date.now(),name:'meri-website',files:{'index.html':starter('meri-website')}}];persist()}
-function persist(){try{localStorage.setItem('ah_sites',JSON.stringify(sites));localStorage.setItem('ah_favs',JSON.stringify(favs));localStorage.setItem('ah_mydomains',JSON.stringify(mydoms));return true}
+function persist(){try{localStorage.setItem('ah_sites',JSON.stringify(sites));localStorage.setItem('ah_favs',JSON.stringify(favs));return true}
  catch(e){toast(t('quota'));return false}}
 function save(){if(persist())render()}
 let toastTimer=null;
@@ -503,7 +452,6 @@ function render(){
   '<td><button class="ghost sm" onclick="copyTxt(\''+esc(f)+'\')">Copy</button> '+
   '<button class="danger sm" onclick="unfav(\''+esc(f)+'\')">'+t('del')+'</button></td></tr>').join('')+'</table></div>'
   :'<div class="empty">'+t('noFav')+'</div>';
- renderMyDomains();
  if(cur&&sites.some(s=>s.id===cur.id))renderFileList();
 }
 function delSite(id){const s=sites.find(x=>x.id===id);
@@ -678,86 +626,11 @@ async function sslCheck(){const d=$('dnsQ').value.trim().toLowerCase().replace(/
   $('dnsRes').innerHTML='<span class="badge">'+t('httpsOk')+'</span> <small>'+Math.round(performance.now()-t0)+'ms</small>'}
  catch(e){$('dnsRes').innerHTML='<span class="badge no">'+t('httpsNo')+'</span>'}}
 
-/* my domain service */
-const MD_BASE='kohatsoft.eu.org';
-const MD_RESERVED=['www','mail','admin','api','ftp','ns','ns1','ns2','root','support','help','info','test','kohatsoft','azhar','masood','host','domain','domains'];
-const MD_PROVIDERS={github:{label:'GitHub Pages',hint:{ur:'مثال: yourname.github.io',en:'e.g. yourname.github.io'},def:'yourname.github.io'},
- vercel:{label:'Vercel',hint:{ur:'مثال: my-site.vercel.app',en:'e.g. my-site.vercel.app'},def:'cname.vercel-dns.com'},
- netlify:{label:'Netlify',hint:{ur:'مثال: my-site.netlify.app',en:'e.g. my-site.netlify.app'},def:'my-site.netlify.app'},
- firebase:{label:'Firebase',hint:{ur:'مثال: my-site.web.app',en:'e.g. my-site.web.app'},def:''},
- other:{label:'Other',hint:{ur:'اپنی سائٹ کا پتہ لکھیں',en:'Type your site address'},def:''}};
-let mdChecked=null;
-function mdClean(v){return (v||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/^-+|-+$/g,'')}
-function mdValid(n){return /^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])?$/.test(n)&&n.length>=3&&!n.includes('--')}
-function mdPreviewUpdate(){const n=mdClean($('mdName').value);$('mdPreview').textContent=n||'yourname';mdChecked=null;$('mdCheckRes').innerHTML=''}
-function mdTargetHint(){const p=MD_PROVIDERS[$('mdProvider').value]||MD_PROVIDERS.github;$('mdTarget').placeholder=p.hint[lang];$('mdHint').textContent=p.hint[lang]}
-async function mdDnsTaken(fqdn){
- for(const ty of ['CNAME','A','NS']){
-  const r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(fqdn)+'&type='+ty);
-  const j=await r.json();
-  if(j.Answer&&j.Answer.length)return true;
- }
- return false}
-async function mdCheck(){
- const n=mdClean($('mdName').value);$('mdName').value=n;mdPreviewUpdate();
- const res=$('mdCheckRes');
- if(!mdValid(n)){res.innerHTML='<span class="badge no">'+(lang==='ur'?'نام درست نہیں — 3 تا 30 انگریزی حروف/ہندسے، شروع اور آخر حرف یا ہندسہ':'Invalid name — 3–30 letters/digits, start and end alphanumeric')+'</span>';return null}
- if(MD_RESERVED.includes(n)){res.innerHTML='<span class="badge no">'+(lang==='ur'?'یہ نام سروس کے لیے محفوظ ہے، کوئی اور نام لیں':'This name is reserved for the service, pick another')+'</span>';return null}
- if(mydoms.some(d=>d.name===n)){res.innerHTML='<span class="badge wait">'+(lang==='ur'?'یہ نام آپ پہلے سے محفوظ کر چکے ہیں':'You have already reserved this name')+': <b dir="ltr">'+n+'.'+MD_BASE+'</b></span>';return null}
- res.innerHTML='<span class="badge wait">'+t('checking')+'</span>';
- try{
-  const taken=await mdDnsTaken(n+'.'+MD_BASE);
-  if(taken){res.innerHTML='<span class="badge no">'+(lang==='ur'?'یہ نام لیا جا چکا ہے':'This name is taken')+': <b dir="ltr">'+n+'.'+MD_BASE+'</b></span>';mdChecked=null;return null}
-  mdChecked=n;
-  res.innerHTML='<span class="badge">'+(lang==='ur'?'نام دستیاب ہے ✓ محفوظ کر سکتے ہیں':'Name is available ✓ you can reserve it')+'</span> <b dir="ltr">'+n+'.'+MD_BASE+'</b>';
-  return n;
- }catch(e){res.innerHTML='<span class="badge wait">'+t('unknown')+'</span>';return null}}
-function mdRecord(d){
- const target=(d.target||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
- if(d.provider==='firebase')return{type:'TXT + A',name:d.name,value:lang==='ur'?'Firebase جو TXT اور A ریکارڈ دے، وہی لگیں گے':'The TXT and A records Firebase gives'};
- const value=target||MD_PROVIDERS[d.provider].def||'your-site-address';
- return{type:'CNAME',name:d.name,value}}
-async function mdReserve(){
- const n=mdClean($('mdName').value);
- if(mdChecked!==n){const ok=await mdCheck();if(!ok)return}
- const provider=$('mdProvider').value;
- const target=$('mdTarget').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
- mydoms.unshift({id:Date.now(),name:n,provider,target,created:new Date().toISOString().slice(0,10)});
- if(!persist()){mydoms.shift();return}
- $('mdName').value='';$('mdTarget').value='';mdChecked=null;mdPreviewUpdate();
- toast('👑 '+n+'.'+MD_BASE+' '+(lang==='ur'?'محفوظ ہو گیا':'reserved'));
- renderMyDomains();
- const el=$('md-'+n);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
-function mdDel(id){const d=mydoms.find(x=>x.id===id);if(!d)return;
- modal(t('delQ')+' '+d.name+'.'+MD_BASE,lang==='ur'?'یہ نام حذف ہو جائے گا اور کوئی اور لے سکے گا۔':'This name will be released for someone else.',null,()=>{
-  mydoms=mydoms.filter(x=>x.id!==id);persist();renderMyDomains()})}
-function renderMyDomains(){
- const list=$('mdList');if(!list)return;
- const q=($('mdSearch')?$('mdSearch').value:'').toLowerCase();
- const rows=mydoms.filter(d=>d.name.includes(q)||(d.target||'').includes(q));
- $('mdCount').textContent=mydoms.length+' '+(lang==='ur'?'نام':'names');
- if(!rows.length){list.innerHTML='<div class="empty"><div class="big">👑</div>'+
-  (lang==='ur'?'ابھی کوئی نام محفوظ نہیں۔ اوپر اپنا نام لکھ کر پہلا نام محفوظ کریں۔':'No reserved names yet. Type your name above to reserve the first.')+'</div>';return}
- list.innerHTML=rows.map(d=>{const fqdn=d.name+'.'+MD_BASE,r=mdRecord(d);
-  const steps=lang==='ur'
-   ?'1) اپنی سائٹ ('+MD_PROVIDERS[d.provider].label+') کی settings میں یہ پتہ لکھیں: '+fqdn+'  2) DNS ریکارڈ: '+r.type+'، نام: '+r.name+'، قدر: '+r.value+'  3) منظوری آتے ہی ریکارڈ لگے گا اور پتہ live ہو جائے گا۔'
-   :'1) Add this address in your site ('+MD_PROVIDERS[d.provider].label+') settings: '+fqdn+'  2) DNS record: '+r.type+', name: '+r.name+', value: '+r.value+'  3) Once approved, the record is added and the address goes live.';
-  return '<div class="card" id="md-'+esc(d.name)+'">'+
-  '<div class="row" style="justify-content:space-between"><h3 dir="ltr">'+esc(fqdn)+'</h3>'+
-  '<span class="badge wait">'+(lang==='ur'?'محفوظ — منظوری کے بعد live':'Reserved — live after approval')+'</span></div>'+
-  '<p class="mut">'+MD_PROVIDERS[d.provider].label+(d.target?' · <span dir="ltr">'+esc(d.target)+'</span>':'')+' · '+esc(d.created||'')+'</p>'+
-  '<div class="tblwrap"><table><tr><th>'+(lang==='ur'?'قسم':'Type')+'</th><th>'+(lang==='ur'?'نام':'Name')+'</th><th>'+(lang==='ur'?'قدر':'Value')+'</th><th></th></tr>'+
-  '<tr><td>'+esc(r.type)+'</td><td class="mono">'+esc(r.name)+'</td><td class="mono">'+esc(r.value)+'</td>'+
-  '<td><button class="ghost sm" onclick="copyTxt(\''+esc(r.value)+'\')">Copy</button></td></tr></table></div>'+
-  '<div class="row" style="margin-top:10px">'+
-  '<button class="soft sm" onclick="copyTxt(\''+esc(fqdn)+'\')">'+(lang==='ur'?'پتہ Copy':'Copy address')+'</button>'+
-  '<button class="ghost sm" onclick="copyTxt(this.dataset.s)" data-s="'+esc(steps)+'">'+(lang==='ur'?'کنیکٹ کے قدم Copy':'Copy connect steps')+'</button>'+
-  '<button class="danger sm" onclick="mdDel('+d.id+')">'+t('del')+'</button></div></div>'}).join('')}
 /* guide checklist */
 document.querySelectorAll('#guideSteps li').forEach((li,i)=>{
  li.style.cursor='pointer';li.title='✓';
  if(localStorage.getItem('ah_step'+i)==='1')li.classList.add('done');
  li.addEventListener('click',e=>{if(e.target.closest('button,a'))return;
   li.classList.toggle('done');localStorage.setItem('ah_step'+i,li.classList.contains('done')?'1':'0')})});
-mdTargetHint();applyLang();
+applyLang();
 </script></body></html>
