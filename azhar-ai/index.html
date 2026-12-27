@@ -1045,7 +1045,7 @@ $("#zipBtn").onclick=()=>{
 $("#wsAiBtn").onclick=()=>{$("#wsChat").classList.add("open");$("#wsInput").focus();};
 $("#wsChatClose").onclick=()=>$("#wsChat").classList.remove("open");
 function applyFile(path,content){
-  path=path.replace(/^\/+/,"").trim();
+  path=path.replace(/^\/+/,"").replace(/^راستہ\//,"").trim();
   const p=curProject(),ex=p.files.find(f=>f.path===path);
   if(ex)ex.content=content;else p.files.push({path,content});
   save();renderExplorer();showView("ws");openFile(path);
@@ -1073,7 +1073,7 @@ async function sendWsChat(){
       if(f)parts.push("فائل "+path+":\n```\n"+f.content.slice(0,5000)+"\n```");});
     if(parts.length)context="موجودہ پروجیکٹ «"+p.name+"» کی فائلیں:\n"+parts.join("\n\n")+"\n\n";
   }
-  const instruction="تم workspace کے اندر کام کر رہے ہو۔ اگر فائل بنانی یا بدلنی ہو تو مکمل فائل اسی شکل میں دو:\n```file:راستہ/فائل.html\n<مکمل کوڈ>\n```\nہر فائل کے لیے الگ block۔ مختصر وضاحت اردو میں دو۔\n\n";
+  const instruction="تم workspace کے اندر کام کر رہے ہو۔ فائل بنانی یا بدلنی ہو تو مکمل فائل بالکل اسی شکل میں دو، اصل فائل نام کے ساتھ (لفظ راستہ ہرگز نہ لکھو):\n```file:salam.html\n<مکمل کوڈ>\n```\nہر فائل کے لیے الگ block، فائل نام انگریزی حروف میں۔ مختصر وضاحت اردو میں دو۔\n\n";
   try{
     const reply=await callFreeLanes(instruction+context+"درخواست: "+text,[]);
     const c=curChat()||newChat();
