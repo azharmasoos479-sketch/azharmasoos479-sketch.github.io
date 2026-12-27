@@ -1,145 +1,537 @@
-<!doctype html><html lang="ur" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Azhar Flow — Free AI Video & Image Studio</title>
-<meta name="description" content="Azhar Flow: free AI image generation and professional motion video studio in your browser.">
+<!doctype html><html lang="ur" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azhar Flow — Free AI Video &amp; Image Studio</title>
+<meta name="description" content="Azhar Flow: free professional AI image generation and cinematic motion video studio in your browser. No API key.">
+<meta name="theme-color" content="#0b0e14">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0b0e14;color:#e8ecf3}
-header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#111623;border-bottom:1px solid #232b3d;position:sticky;top:0;z-index:5}
-.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#7c5cff,#00c2a8);display:grid;place-items:center;font-weight:900;font-size:20px}
-h1{font-size:20px;margin:0}.sub{font-size:12px;color:#9aa7bd}header .sp{flex:1}
-button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #2c3650;background:#1a2133;color:#e8ecf3;border-radius:10px;padding:9px 14px}
-button:hover{background:#232d47}button.primary{background:linear-gradient(135deg,#7c5cff,#00c2a8);border:0;font-weight:700;color:#fff}
-button:disabled{opacity:.5;cursor:wait}.wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
-.panel{background:#121827;border:1px solid #232b3d;border-radius:16px;padding:16px}
-label{font-size:13px;color:#9aa7bd;display:block;margin:14px 0 6px}textarea{width:100%;min-height:110px;background:#0d1220;color:#fff;border:1px solid #2c3650;border-radius:12px;padding:12px;resize:vertical}
-select,input[type=text],input[type=number]{background:#0d1220;color:#fff;border:1px solid #2c3650;border-radius:10px;padding:9px;width:100%}
+:root{--bg:#0b0e14;--panel:#121827;--panel2:#0d1220;--line:#232b3d;--line2:#2c3650;--tx:#e8ecf3;--mut:#9aa7bd;--acc:#7c5cff;--acc2:#00c2a8;--gold:#e8b64c;--bad:#ff6b7a;--ok:#3ddc97}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,"Segoe UI",Roboto,"Noto Nastaliq Urdu",Arial,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,#1d2450 0,transparent 60%),radial-gradient(900px 450px at -10% 0,#063b34 0,transparent 55%),var(--bg);color:var(--tx)}
+button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line2);background:#1a2133;color:var(--tx);border-radius:10px;padding:9px 14px;transition:.15s}
+button:hover{background:#232d47;transform:translateY(-1px)}button:active{transform:none}
+button.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;font-weight:800;color:#fff;box-shadow:0 6px 22px rgba(124,92,255,.35)}
+button.primary:hover{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(17,22,35,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;box-shadow:0 6px 18px rgba(0,194,168,.35)}
+h1{font-size:21px;margin:0;letter-spacing:.2px}.sub{font-size:12px;color:var(--mut)}header .sp{flex:1}
+.badge{font-size:11px;font-weight:800;color:#06281f;background:linear-gradient(135deg,#3ddc97,#00c2a8);padding:4px 10px;border-radius:99px}
+.wrap{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px;max-width:1560px;margin:auto;align-items:start}
+.panel{background:linear-gradient(180deg,#141b2d,var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.panel h3{margin:0 0 4px;font-size:16px}.step{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:800;color:#cdd7ea}
+.step i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+label{font-size:13px;color:var(--mut);display:block;margin:14px 0 6px}
+textarea{width:100%;min-height:118px;background:var(--panel2);color:#fff;border:1px solid var(--line2);border-radius:14px;padding:13px;resize:vertical;line-height:1.55}
+textarea:focus,select:focus,input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+select,input[type=text],input[type=number]{background:var(--panel2);color:#fff;border:1px solid var(--line2);border-radius:10px;padding:9px;width:100%}
+input[type=file]{width:100%;color:var(--mut);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{padding:7px 11px;border-radius:99px;font-size:13px}.chip.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
-.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs button{flex:1}.tabs button.on{background:#7c5cff;color:#fff;border-color:#7c5cff;font-weight:700}
-.stage{min-height:420px;display:grid;place-items:center;background:#0d1220;border:1px dashed #2c3650;border-radius:14px;overflow:hidden;text-align:center;padding:12px}
-.stage img,.stage video,.stage canvas{max-width:100%;max-height:68vh;border-radius:10px}
-.muted{color:#9aa7bd;font-size:13px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.gal figure{margin:0;background:#0d1220;border:1px solid #232b3d;border-radius:12px;overflow:hidden}
-.gal img{width:100%;height:110px;object-fit:cover;display:block}.gal figcaption{font-size:11px;padding:7px;color:#c6cfdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scene{border:1px solid #2c3650;border-radius:12px;padding:10px;margin:10px 0;background:#0d1220}
-.scene img{width:100%;height:130px;object-fit:cover;border-radius:8px}.scene .row{margin-top:7px}
-progress{width:100%;height:12px}.ing{display:flex;gap:8px;flex-wrap:wrap}.ing img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:2px solid #2c3650}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.chip{padding:7px 12px;border-radius:99px;font-size:13px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{padding:12px 6px;font-weight:700}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),#5a3df0);color:#fff;border-color:transparent}
+.tabs small{display:block;font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
+.stage{position:relative;min-height:440px;display:grid;place-items:center;background:radial-gradient(700px 340px at 50% 0,#182242,transparent),var(--panel2);border:1px dashed var(--line2);border-radius:16px;overflow:hidden;text-align:center;padding:14px}
+.stage img,.stage video,.stage canvas{max-width:100%;max-height:70vh;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.stage:fullscreen{background:#000}.stage:fullscreen img,.stage:fullscreen video{max-height:100vh}
+.empty .big{font-size:56px}.muted{color:var(--mut);font-size:13px;line-height:1.7}
+.shimmer{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:220% 100%;animation:sh 1.4s infinite linear;pointer-events:none}
+@keyframes sh{to{background-position:-220% 0}}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line2);border-top-color:var(--acc2);animation:sp 0.9s linear infinite;margin:auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.progWrap{display:none;margin-top:12px}.bar{height:12px;background:var(--panel2);border:1px solid var(--line2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .35s}
+.progTxt{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+#status{margin:12px 0 0;font-size:14px;line-height:1.7;min-height:24px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px;margin-top:12px}
+.gal figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.gal img{width:100%;height:112px;object-fit:cover;display:block;cursor:pointer}
+.gal figcaption{font-size:11px;padding:7px 8px 2px;color:#c6cfdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal .acts{display:flex;gap:5px;padding:6px 8px 8px}.gal .acts button{flex:1;padding:5px 4px;font-size:12px}
+.scene{border:1px solid var(--line2);border-radius:14px;padding:11px;margin:11px 0;background:var(--panel2)}
+.scene .top{display:flex;gap:11px}.scene img{width:150px;height:92px;object-fit:cover;border-radius:9px;flex:none}
+.scene .meta{flex:1;min-width:0}.scene .meta b{font-size:13px}.scene .meta p{margin:4px 0 0;font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scene .row{margin-top:9px}.scene .row>*{flex:1;min-width:86px}.scene .mini{flex:0 0 auto!important;padding:8px 10px}
+.ing{display:flex;gap:9px;flex-wrap:wrap;margin-top:9px}.ing figure{margin:0;position:relative}
+.ing img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:2px solid var(--line2);display:block}
+.ing button{position:absolute;top:-7px;inset-inline-end:-7px;width:24px;height:24px;padding:0;border-radius:50%;background:#3a1620;color:#ffb3bc;font-size:13px;line-height:1}
+.check{display:flex;gap:9px;align-items:center;margin-top:12px;font-size:14px;color:var(--tx)}
+.check input{width:18px;height:18px;accent-color:var(--acc2)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:#1d2740;border:1px solid var(--line2);color:#fff;padding:12px 20px;border-radius:13px;box-shadow:0 16px 44px rgba(0,0,0,.55);z-index:60;transition:.3s;max-width:92vw;text-align:center;font-size:14px}
+#toast.show{transform:translate(-50%,0)}
+.genBar{margin-top:18px;display:flex;gap:9px}.genBar .primary{flex:1;padding:15px;font-size:17px}
+.kbd{font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
+.infoBar{display:none;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--mut)}
+.infoBar span{background:var(--panel2);border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+@media(max-width:940px){.wrap{grid-template-columns:1fr;padding:11px}.stage{min-height:320px}
+.genBar{position:sticky;bottom:10px;z-index:15;background:rgba(18,24,39,.94);padding:9px;border-radius:16px;border:1px solid var(--line2)}
+.scene .top{flex-direction:column}.scene img{width:100%;height:170px}header{padding:10px 12px}.badge{display:none}}
 </style></head><body>
-<header><div class="logo">A</div><div><h1>Azhar Flow</h1><div class="sub" id="tag">Free AI Video &amp; Image Studio • بالکل فری</div></div><div class="sp"></div>
+<header><div class="logo">A</div>
+<div><h1>Azhar Flow</h1><div class="sub" id="tag">Free AI Video &amp; Image Studio • بالکل فری، کوئی API key نہیں</div></div>
+<div class="sp"></div><span class="badge">100% FREE</span>
 <button id="langBtn">اردو / English</button></header>
+
 <div class="wrap">
 <section class="panel">
-<div class="tabs"><button data-mode="image" class="on">🖼 Image</button><button data-mode="video">🎬 Video</button><button data-mode="story">🎞 Storyboard</button></div>
-<label id="lPrompt">Prompt — کیا بنانا ہے؟</label>
-<textarea id="prompt" placeholder="A cinematic shot of a majestic mosque at golden sunrise, birds flying, mist over a river..."></textarea>
-<div class="row" style="margin-top:8px"><button id="enhance">✨ Enhance prompt</button><button id="surprise">🎲 Surprise me</button></div>
-<label>Realistic presets — تیار نمونے</label><div class="chips" id="presets"></div>
-<label>Style</label><div class="chips" id="styles"></div>
-<label>Quality / Resolution</label><div class="chips" id="quality"></div>
-<label>Aspect ratio</label><div class="chips" id="ratios"></div>
-<label>Ingredients / Frames (اپنی تصاویر شامل کریں)</label>
-<input type="file" id="ingFile" accept="image/*" multiple><div class="ing" id="ingList" style="margin-top:8px"></div>
-<div id="videoOpts">
-<label>Camera move</label><select id="camera"><option value="zoomin">Zoom in</option><option value="zoomout">Zoom out</option><option value="panleft">Pan left</option><option value="panright">Pan right</option><option value="tiltup">Tilt up</option><option value="tiltdown">Tilt down</option><option value="static">Static</option></select>
-<label>Transition</label><select id="trans"><option value="fade">Fade</option><option value="slide">Slide</option><option value="none">None</option></select>
-<label>Duration per scene (seconds)</label><input type="number" id="dur" value="4" min="2" max="10">
-<label>Caption (ویڈیو پر لکھائی)</label><input type="text" id="caption" placeholder="Azhar Technologies">
-<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="letterbox" style="width:auto"> 🎞 Cinematic letterbox bars</label>
+<div class="tabs" role="tablist">
+<button data-mode="image" class="on">🖼 Image<small>تصویر بنائیں</small></button>
+<button data-mode="video">🎬 Video<small>ویڈیو بنائیں</small></button>
+<button data-mode="story">🎞 Storyboard<small>سین بہ سین</small></button>
 </div>
-<div class="row" style="margin-top:16px"><button class="primary" id="gen">Generate</button></div>
-<p class="muted" id="status"></p><progress id="prog" value="0" max="100" style="display:none"></progress>
+
+<div class="step"><i>1</i> Prompt — کیا بنانا ہے؟</div>
+<textarea id="prompt" placeholder="A cinematic shot of a majestic mosque at golden sunrise, birds flying, mist over a river...&#10;یا اردو میں لکھیں: پہاڑوں میں بہتا دریا، صبح کی سنہری روشنی"></textarea>
+<div class="row" style="margin-top:9px">
+<button id="enhance">✨ Enhance prompt</button>
+<button id="surprise">🎲 Surprise me</button>
+<button id="copyPrompt">📋 Copy</button>
+</div>
+<label>Realistic presets — تیار نمونے (ایک دبانے سے)</label>
+<div class="chips" id="presets"></div>
+
+<div class="step"><i>2</i> Style &amp; size — انداز اور سائز</div>
+<label>Style</label><div class="chips" id="styles"></div>
+<label>Aspect ratio — موبائل ویڈیو کے لیے 9:16</label><div class="chips" id="ratios"></div>
+<label>Video quality — ویڈیو کی کوالٹی</label><div class="chips" id="quality"></div>
+
+<div class="step"><i>3</i> Ingredients — اپنی تصاویر</div>
+<input type="file" id="ingFile" accept="image/*" multiple>
+<div class="ing" id="ingList"></div>
+<div class="row" style="margin-top:9px"><button id="ingToScenes" disabled>➕ سب کو Storyboard میں ڈالیں</button></div>
+<label class="check"><input type="checkbox" id="ingInVideo" checked> Video بناتے وقت یہ تصاویر بھی شامل ہوں</label>
+
+<div id="videoOpts">
+<div class="step"><i>4</i> Video settings — ویڈیو کی ترتیب</div>
+<div class="row">
+<div><label>Camera move</label><select id="camera">
+<option value="zoomin">Zoom in — آہستہ قریب</option><option value="zoomout">Zoom out — آہستہ دور</option>
+<option value="dolly">Dolly — قریب + حرکت</option><option value="panleft">Pan left</option>
+<option value="panright">Pan right</option><option value="tiltup">Tilt up</option>
+<option value="tiltdown">Tilt down</option><option value="static">Static — ساکن</option></select></div>
+<div><label>Transition</label><select id="trans">
+<option value="fade">Fade — نرم</option><option value="slide">Slide — سرکتا ہوا</option>
+<option value="zoom">Zoom — بڑا ہو کر</option><option value="none">None</option></select></div>
+</div>
+<div class="row">
+<div><label>Duration / scene (sec)</label><input type="number" id="dur" value="4" min="2" max="12"></div>
+<div><label>Caption — ویڈیو پر لکھائی</label><input type="text" id="caption" placeholder="Azhar Technologies"></div>
+</div>
+<label>Background audio (اختیاری — نعت/آواز کی فائل)</label>
+<input type="file" id="audioFile" accept="audio/*">
+<label class="check"><input type="checkbox" id="letterbox"> 🎞 Cinematic letterbox bars</label>
+<label class="check"><input type="checkbox" id="titleCard"> 🏷 شروع میں عنوان والا سین (Caption سے)</label>
+</div>
+
+<div class="genBar">
+<button class="primary" id="gen">🖼 Generate image</button>
+<button id="cancelBtn" style="display:none">✖ Cancel</button>
+</div>
+<div class="kbd">Ctrl + Enter = Generate</div>
+<p id="status" aria-live="polite"></p>
+<div class="progWrap" id="progWrap"><div class="bar"><i id="progBar"></i></div>
+<div class="progTxt"><span id="progStage">…</span><span id="progPct">0%</span></div></div>
 </section>
+
 <section>
-<div class="panel"><div class="stage" id="stage"><div><div style="font-size:52px">🎬</div><p class="muted">Prompt لکھیں اور Generate دبائیں<br>Write a prompt and press Generate</p></div></div>
-<div class="row" style="margin-top:12px"><button id="dlImg" disabled>⬇ Download image</button><button id="dlVid" disabled>⬇ Download video (WebM)</button><button id="addScene" disabled>➕ Add to storyboard</button></div></div>
-<div class="panel" style="margin-top:16px"><h3 style="margin:0">🎞 Storyboard <span class="muted" id="sceneCount"></span></h3><div id="scenes"></div>
-<div class="row"><button id="renderStory" class="primary">🎬 Render full video</button><button id="clearStory">Clear</button></div></div>
-<div class="panel" style="margin-top:16px"><h3 style="margin:0">🖼 Gallery / Projects</h3><div class="gal" id="gallery"></div></div>
-</section></div>
+<div class="panel">
+<div class="stage" id="stage"><div class="empty"><div class="big">🎬</div>
+<p class="muted"><b>Prompt لکھیں اور Generate دبائیں</b><br>
+تصویر بنے گی، پھر اسی سے cinematic ویڈیو بھی<br>
+Write a prompt and press Generate</p></div></div>
+<div class="infoBar" id="infoBar"></div>
+<div class="row" style="margin-top:13px">
+<button id="dlImg" disabled>⬇ Image</button>
+<button id="dlVid" disabled>⬇ Video</button>
+<button id="variation" disabled>🔁 Variation</button>
+<button id="addScene" disabled>➕ Storyboard</button>
+<button id="fullBtn">⛶ Full</button>
+</div></div>
+
+<div class="panel" style="margin-top:16px">
+<h3>🎞 Storyboard <span class="muted" id="sceneCount"></span></h3>
+<p class="muted" style="margin:0">ہر سین الگ تصویر، حرکت، دورانیہ اور لکھائی کے ساتھ — ترتیب اوپر نیچے بھی ہو سکتی ہے۔</p>
+<div id="scenes"></div>
+<div class="row" style="margin-top:12px">
+<button id="previewStory">▶ Preview</button>
+<button id="renderStory" class="primary">🎬 Render full video</button>
+<button id="clearStory">🗑 Clear</button>
+</div></div>
+
+<div class="panel" style="margin-top:16px">
+<h3>🖼 Gallery / Projects</h3>
+<p class="muted" style="margin:0">بنی ہوئی تصاویر یہاں محفوظ رہتی ہیں — دبانے سے اوپر کھل جاتی ہیں۔</p>
+<div class="gal" id="gallery"></div>
+<div class="row" style="margin-top:12px"><button id="clearGal">🗑 Gallery صاف کریں</button></div>
+</div>
+</section>
+</div>
+<div id="toast"></div>
 <script>
+"use strict";
 const $=id=>document.getElementById(id);
-let mode='image',style='Professional Realistic',ratio='16:9',quality='High',curImg=null,curVideoURL=null,ingredients=[];
-const STYLES={'Professional Realistic':'photorealistic, shot on Canon EOS R5, 85mm lens, natural light, ultra detailed skin and texture, sharp focus, true colors, professional photography, 8k detail, avoid cartoon, illustration, CGI, blurry, deformed hands, distorted face, watermark, text artifacts',Cinematic:'cinematic film still, dramatic lighting, shallow depth of field, ultra detailed',Realistic:'photorealistic, 8k, natural light, sharp focus',Anime:'anime style, vibrant colors, studio quality',Product:'professional product photography, studio lighting, clean background',Islamic:'beautiful Islamic architecture, golden hour, serene atmosphere',Nature:'breathtaking nature photography, vivid colors, national geographic style',Portrait:'professional portrait photography, soft light, detailed skin','3D':'3d render, pixar style, soft lighting, high quality'};
-const SIZES={'16:9':[1280,720],'9:16':[720,1280],'1:1':[1024,1024],'4:3':[1152,864]};
-for(const s of Object.keys(STYLES)){const b=document.createElement('button');b.className='chip'+(s===style?' on':'');b.textContent=s;b.onclick=()=>{style=s;document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===s))};$('styles').append(b)}
-for(const r of Object.keys(SIZES)){const b=document.createElement('button');b.className='chip'+(r===ratio?' on':'');b.textContent=r;b.onclick=()=>{ratio=r;document.querySelectorAll('#ratios .chip').forEach(c=>c.classList.toggle('on',c.textContent===r))};$('ratios').append(b)}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mode="image",style="Professional Realistic",ratio="16:9",quality="High";
+let curImg=null,curVideoURL=null,curVideoExt="webm",ingredients=[],audioURL=null;
+let busy=false,cancelFlag=false,abortCtl=null,lastSeed=null;
+const STYLES={
+"Professional Realistic":"photorealistic, shot on Canon EOS R5, 85mm lens, natural light, ultra detailed texture, sharp focus, true colors, professional photography, avoid cartoon, illustration, CGI, blurry, deformed hands, distorted face, watermark, text",
+"Cinematic":"cinematic film still, anamorphic lens, dramatic lighting, shallow depth of field, film grain, ultra detailed",
+"Realistic":"photorealistic, 8k, natural light, sharp focus, true colors",
+"Anime":"anime style, vibrant colors, studio quality, clean line art",
+"Product":"professional product photography, studio softbox lighting, clean background, advertising quality",
+"Islamic":"beautiful Islamic architecture, golden hour, serene spiritual atmosphere, intricate geometric detail",
+"Nature":"breathtaking nature photography, vivid colors, National Geographic style",
+"Portrait":"professional portrait photography, soft window light, detailed natural skin, 85mm lens",
+"3D":"3d render, Pixar style, soft studio lighting, high quality, octane render"};
+const SIZES={"16:9":[1280,720],"9:16":[720,1280],"1:1":[1024,1024],"4:3":[1152,864]};
 const QUALITY={Standard:1,High:1.5,Ultra:2};
-for(const q of Object.keys(QUALITY)){const b=document.createElement('button');b.className='chip'+(q===quality?' on':'');b.textContent=q+(q==='Standard'?' 1280':q==='High'?' 1920':' 2560');b.onclick=()=>{quality=q;document.querySelectorAll('#quality .chip').forEach(c=>c.classList.toggle('on',c===b))};$('quality').append(b)}
-const PRESETS={'👤 انسان':'A photorealistic portrait of a dignified Pakistani scholar with black turban and white shalwar kameez, sitting in soft window light, calm confident expression','🏔 منظر':'A photorealistic mountain valley in northern Pakistan at golden sunrise, river flowing, pine trees, morning mist','📦 پروڈکٹ':'A photorealistic professional product photo of a premium perfume bottle on dark marble, soft studio light, water droplets','🕌 مدرسہ/مسجد':'A photorealistic white marble mosque at golden hour, students in white caps walking in the courtyard, warm sunlight','💼 کاروبار':'A photorealistic modern small business shop interior in Pakistan, happy shopkeeper at counter, shelves with products, bright natural light'};
-for(const k of Object.keys(PRESETS)){const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{$('prompt').value=PRESETS[k];style='Professional Realistic';document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===style));setStatus('Preset تیار ہے — Generate دبائیں')};$('presets').append(b)}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;const QUALITY={Standard:1,High:1.5,Ultra:2};
-for(const q of Object.keys(QUALITY)){const b=document.createElement('button');b.className='chip'+(q===quality?' on':'');b.textContent=q+(q==='Standard'?' 1280':q==='High'?' 1920':' 2560');b.onclick=()=>{quality=q;document.querySelectorAll('#quality .chip').forEach(c=>c.classList.toggle('on',c===b))};$('quality').append(b)}
-const PRESETS={'👤 انسان':'A photorealistic portrait of a dignified Pakistani scholar with black turban and white shalwar kameez, sitting in soft window light, calm confident expression','🏔 منظر':'A photorealistic mountain valley in northern Pakistan at golden sunrise, river flowing, pine trees, morning mist','📦 پروڈکٹ':'A photorealistic professional product photo of a premium perfume bottle on dark marble, soft studio light, water droplets','🕌 مدرسہ/مسجد':'A photorealistic white marble mosque at golden hour, students in white caps walking in the courtyard, warm sunlight','💼 کاروبار':'A photorealistic modern small business shop interior in Pakistan, happy shopkeeper at counter, shelves with products, bright natural light'};
-for(const k of Object.keys(PRESETS)){const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{$('prompt').value=PRESETS[k];style='Professional Realistic';document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===style));setStatus('Preset تیار ہے — Generate دبائیں')};$('presets').append(b)}
-document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('gen').textContent=mode==='image'?'🖼 Generate image':mode==='video'?'🎬 Generate video':'🎞 Generate scene image'});
-const IDEAS=['A majestic white mosque at golden sunrise, mist over a calm river, birds in the sky','A futuristic city in the mountains at dusk, flying cars, neon lights','A brave young falcon soaring above green valleys of Kohat, cinematic','An old bazaar street with colorful spices and lanterns, warm evening light','A robot teacher in a bright classroom helping happy students','Snowy peaks under a starry night sky with the Milky Way'];
-$('surprise').onclick=()=>$('prompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)];
-$('enhance').onclick=async()=>{const p=$('prompt').value.trim();if(!p)return;setStatus('Enhancing…');try{const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Enhance this image/video prompt into one rich detailed cinematic sentence, reply with only the prompt: '+p));const t=(await r.text()).trim();if(t)$('prompt').value=t;setStatus('Prompt enhanced ✨')}catch(e){setStatus('Enhance failed — original prompt kept')}};
-function setStatus(t){$('status').textContent=t}
-$('ingFile').onchange=e=>{for(const f of e.target.files){const rd=new FileReader();rd.onload=()=>{ingredients.push(rd.result);const i=document.createElement('img');i.src=rd.result;$('ingList').append(i)};rd.readAsDataURL(f)}};
+const PRESETS={
+"👤 انسان":"A photorealistic portrait of a dignified Pakistani scholar with black turban and white shalwar kameez, sitting in soft window light, calm confident expression",
+"🏔 منظر":"A photorealistic mountain valley in northern Pakistan at golden sunrise, river flowing, pine trees, morning mist",
+"📦 پروڈکٹ":"A photorealistic professional product photo of a premium perfume bottle on dark marble, soft studio light, water droplets",
+"🕌 مدرسہ/مسجد":"A photorealistic white marble mosque at golden hour, students in white caps walking in the courtyard, warm sunlight",
+"💼 کاروبار":"A photorealistic modern small business shop interior in Pakistan, happy shopkeeper at counter, shelves with products, bright natural light",
+"🌙 رمضان":"A photorealistic iftar table at dusk with dates, lanterns and a mosque silhouette behind, warm golden light"};
+const IDEAS=[
+"A majestic white mosque at golden sunrise, mist over a calm river, birds in the sky",
+"A futuristic city in the mountains at dusk, flying cars, neon lights",
+"A brave young falcon soaring above green valleys of Kohat, cinematic",
+"An old bazaar street with colorful spices and lanterns, warm evening light",
+"A robot teacher in a bright classroom helping happy students",
+"Snowy peaks under a starry night sky with the Milky Way",
+"A vintage train crossing a high bridge over a turquoise river in the mountains",
+"A cozy library with warm lamps, old books and rain on the window"];
+const CAMERAS=["zoomin","zoomout","dolly","panleft","panright","tiltup","tiltdown","static"];
+
+/* ---------- helpers ---------- */
+let toastT=null;
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),3600)}
+function setStatus(t){$("status").textContent=t}
+function progress(pct,stage){$("progWrap").style.display="block";$("progBar").style.width=Math.max(0,Math.min(100,pct))+"%";$("progPct").textContent=Math.round(pct)+"%";if(stage)$("progStage").textContent=stage}
+function progressDone(){$("progBar").style.width="100%";$("progPct").textContent="100%";setTimeout(()=>$("progWrap").style.display="none",900)}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function countdown(sec,label){for(let s=sec;s>0;s--){if(cancelFlag)throw new Error("cancelled");
+setStatus(label+" — "+s+" سیکنڈ بعد خود دوبارہ کوشش…");progress(8+ (1-s/sec)*30,"Free limit — انتظار");await sleep(1000)}}
 function outSize(){const[w,h]=SIZES[ratio],f=QUALITY[quality];return[Math.round(w*f),Math.round(h*f)]}
-function imgURL(prompt){const[w,h]=outSize();const seed=Math.floor(Math.random()*1e9);return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+STYLES[style])+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true'}
-function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src})}
-let gallery=JSON.parse(localStorage.getItem('azharflow_gallery')||'[]');
-let scenes=JSON.parse(localStorage.getItem('azharflow_scenes')||'[]');
-function saveGal(){localStorage.setItem('azharflow_gallery',JSON.stringify(gallery.slice(0,40)));renderGal()}
-function renderGal(){$('gallery').innerHTML=gallery.map((g,i)=>`<figure><img src="${g.url}" loading="lazy"><figcaption>${g.prompt.replace(/</g,'&lt;')}</figcaption></figure>`).join('')||'<p class="muted">ابھی خالی ہے — پہلی تصویر بنائیں</p>';
-document.querySelectorAll('#gallery figure').forEach((f,i)=>f.onclick=()=>showImage(gallery[i].url,gallery[i].prompt))}
-function showImage(url,prompt){curImg={url,prompt};$('stage').innerHTML='';const i=document.createElement('img');i.src=url;$('stage').append(i);$('dlImg').disabled=false;$('addScene').disabled=false}
-$('gen').onclick=async()=>{const p=$('prompt').value.trim();if(!p){setStatus('پہلے prompt لکھیں');return}
-$('gen').disabled=true;setStatus('Generating… بن رہا ہے');const t0=Date.now();
-try{let url=imgURL(p);try{await loadImg(url)}catch(e1){setStatus('Free limit — 15 سیکنڈ بعد خود دوبارہ کوشش…');await new Promise(r=>setTimeout(r,15000));url=imgURL(p);await loadImg(url)}showImage(url,p);gallery.unshift({url,prompt:p});saveGal();
-setStatus('Done in '+((Date.now()-t0)/1000).toFixed(1)+'s ✅');
-if(mode==='video'){await renderVideo([{url,prompt:p,camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value}])}
-if(mode==='story'){addScene(url,p)}
-}catch(e){setStatus('Generation failed — دوبارہ کوشش کریں')}finally{$('gen').disabled=false}};
-function addScene(url,prompt){scenes.push({url,prompt,camera:$('camera').value,caption:$('caption').value||'',dur:+$('dur').value});saveScenes()}
-$('addScene').onclick=()=>{if(curImg)addScene(curImg.url,curImg.prompt)};
-function saveScenes(){localStorage.setItem('azharflow_scenes',JSON.stringify(scenes));renderScenes()}
-function renderScenes(){$('sceneCount').textContent=scenes.length?'('+scenes.length+' scenes)':'';
-$('scenes').innerHTML=scenes.map((s,i)=>`<div class="scene"><img src="${s.url}"><div class="muted">Scene ${i+1}: ${s.prompt.replace(/</g,'&lt;')}</div>
-<div class="row"><select data-i="${i}" class="scCam">${['zoomin','zoomout','panleft','panright','tiltup','tiltdown','static'].map(c=>`<option ${c===s.camera?'selected':''}>${c}</option>`).join('')}</select>
-<input type="number" class="scDur" data-i="${i}" value="${s.dur}" min="2" max="10"><input type="text" class="scCap" data-i="${i}" value="${(s.caption||'').replace(/"/g,'&quot;')}" placeholder="Caption">
-<button data-del="${i}">🗑</button></div></div>`).join('')||'<p class="muted">Storyboard خالی ہے — تصویر بنا کر Add دبائیں، یا Storyboard mode میں Generate کریں</p>';
-document.querySelectorAll('.scCam').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].camera=el.value;saveScenes()});
-document.querySelectorAll('.scDur').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].dur=+el.value;saveScenes()});
-document.querySelectorAll('.scCap').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].caption=el.value;saveScenes()});
-document.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{scenes.splice(el.dataset.del,1);saveScenes()})}
-$('clearStory').onclick=()=>{scenes=[];saveScenes()};
-$('renderStory').onclick=async()=>{let list=[...scenes];for(const d of ingredients)list.push({url:d,prompt:'ingredient',camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value});
-if(!list.length){setStatus('پہلے scenes شامل کریں');return}await renderVideo(list)};
-function drawScene(ctx,img,W,H,tt,camera){const t=tt*tt*(3-2*tt);const base=Math.max(W/img.width,H/img.height);let scale=base*1.12,dx=0,dy=0;
-if(camera==='zoomin')scale=base*(1.04+0.18*t);else if(camera==='zoomout')scale=base*(1.22-0.18*t);
-else if(camera==='panleft')dx=(0.5-t)*W*0.08;else if(camera==='panright')dx=(t-0.5)*W*0.08;
-else if(camera==='tiltup')dy=(0.5-t)*H*0.08;else if(camera==='tiltdown')dy=(t-0.5)*H*0.08;
-const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(W-w)/2+dx,(H-h)/2+dy,w,h)}
-async function renderVideo(list){setStatus('Rendering video… ویڈیو بن رہی ہے');$('prog').style.display='block';
-const[W,H]=outSize();const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-$('stage').innerHTML='';$('stage').append(cv);
-const imgs=[];for(const s of list)imgs.push(await loadImg(s.url));
-const stream=cv.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
-const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:quality==='Ultra'?16000000:quality==='High'?10000000:6000000});const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
-const done=new Promise(r=>rec.onstop=r);rec.start(200);
-const total=list.reduce((a,s)=>a+s.dur,0);let elapsed=0;
-for(let idx=0;idx<list.length;idx++){const s=list[idx],img=imgs[idx];const start=performance.now();
-while(true){const t=Math.min(1,(performance.now()-start)/(s.dur*1000));const f=t*s.dur*30,frames=s.dur*30;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-drawScene(ctx,img,W,H,t,s.camera||'zoomin');
-const tr=$('trans').value,F=Math.round(frames*0.18);if(tr==='fade'&&idx>0&&f<F){ctx.fillStyle=`rgba(0,0,0,${1-f/F})`;ctx.fillRect(0,0,W,H)}
-if(tr==='fade'&&f>frames-F){ctx.fillStyle=`rgba(0,0,0,${(f-(frames-F))/F})`;ctx.fillRect(0,0,W,H)}
-const vg=ctx.createRadialGradient(W/2,H/2,H*0.45,W/2,H/2,H*0.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-if($('letterbox').checked){const bh=Math.round(H*0.09);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh)}
-if(s.caption){const fs=Math.round(H*0.042);ctx.font=`600 ${fs}px system-ui`;ctx.textAlign='center';const tw=ctx.measureText(s.caption).width,pad=fs*0.9,bh2=fs*1.9,bx=(W-tw)/2-pad,by=H*0.90-bh2/2;
-ctx.fillStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.roundRect(bx,by,tw+pad*2,bh2,bh2/2);ctx.fill();
-ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.fillText(s.caption,W/2,H*0.90+fs*0.36);ctx.shadowBlur=0}
-$('prog').value=Math.round((elapsed+t*s.dur)/total*100);
-if(t>=1)break;await new Promise(r=>requestAnimationFrame(r))}elapsed+=s.dur}
-rec.stop();await done;$('prog').style.display='none';
-const blob=new Blob(chunks,{type:'video/webm'});curVideoURL=URL.createObjectURL(blob);
-$('stage').innerHTML='';const v=document.createElement('video');v.src=curVideoURL;v.controls=true;v.autoplay=true;v.loop=true;$('stage').append(v);
-$('dlVid').disabled=false;setStatus('Video ready ✅ ('+(blob.size/1048576).toFixed(2)+' MB) — Download دبائیں')}
-$('dlImg').onclick=async()=>{if(!curImg)return;const r=await fetch(curImg.url);const b=await r.blob();dl(URL.createObjectURL(b),'azhar-flow-image.jpg')};
-$('dlVid').onclick=()=>{if(curVideoURL)dl(curVideoURL,'azhar-flow-video.webm')};
-function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
-let urdu=false;$('langBtn').onclick=()=>{urdu=!urdu;document.documentElement.dir=urdu?'rtl':'ltr';$('tag').textContent=urdu?'فری AI ویڈیو اور امیج اسٹوڈیو':'Free AI Video & Image Studio • بالکل فری'};
-renderGal();renderScenes();
-</script></body></html>
+function imgSize(){const[w,h]=SIZES[ratio];const cap=1280,s=Math.min(1,cap/Math.max(w,h));return[Math.round(w*s),Math.round(h*s)]}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";
+const to=setTimeout(()=>rej(new Error("image load timeout")),60000);
+i.onload=()=>{clearTimeout(to);res(i)};i.onerror=e=>{clearTimeout(to);rej(e)};i.src=src})}
+function dl(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}
+function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function loadLS(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+
+/* ---------- chips / tabs ---------- */
+function chipRow(id,keys,get,set){const box=$(id);box.innerHTML="";
+for(const k of keys){const b=document.createElement("button");b.className="chip"+(get()===k?" on":"");b.textContent=k;
+b.onclick=()=>{set(k);[...box.children].forEach(c=>c.classList.toggle("on",c===b));saveSettings()};box.append(b)}}
+function buildChips(){
+chipRow("styles",Object.keys(STYLES),()=>style,v=>style=v);
+chipRow("ratios",Object.keys(SIZES),()=>ratio,v=>ratio=v);
+const q=$("quality");q.innerHTML="";
+for(const k of Object.keys(QUALITY)){const b=document.createElement("button");b.className="chip"+(quality===k?" on":"");
+b.textContent=k+(k==="Standard"?" 1280":k==="High"?" 1920":" 2560");
+b.onclick=()=>{quality=k;[...q.children].forEach(c=>c.classList.toggle("on",c===b));saveSettings()};q.append(b)}
+const p=$("presets");p.innerHTML="";
+for(const k of Object.keys(PRESETS)){const b=document.createElement("button");b.className="chip";b.textContent=k;
+b.onclick=()=>{$("prompt").value=PRESETS[k];style="Professional Realistic";buildChips();saveSettings();
+setStatus("Preset تیار ہے — Generate دبائیں ✅");$("prompt").focus()};p.append(b)}}
+function setMode(m){mode=m;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.mode===m));
+$("gen").textContent=m==="image"?"🖼 Generate image":m==="video"?"🎬 Generate video":"🎞 Generate scene";
+$("videoOpts").style.opacity=m==="image"?.55:1;saveSettings()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---------- settings ---------- */
+function saveSettings(){saveLS("azharflow_settings",{mode,style,ratio,quality,prompt:$("prompt").value,
+camera:$("camera").value,trans:$("trans").value,dur:$("dur").value,caption:$("caption").value,
+letterbox:$("letterbox").checked,titleCard:$("titleCard").checked,ingInVideo:$("ingInVideo").checked})}
+function restoreSettings(){const s=loadLS("azharflow_settings",null);if(!s)return;
+style=STYLES[s.style]?s.style:style;ratio=SIZES[s.ratio]?s.ratio:ratio;quality=QUALITY[s.quality]?s.quality:quality;
+$("prompt").value=s.prompt||"";$("camera").value=s.camera||"zoomin";$("trans").value=s.trans||"fade";
+$("dur").value=s.dur||4;$("caption").value=s.caption||"";$("letterbox").checked=!!s.letterbox;
+$("titleCard").checked=!!s.titleCard;$("ingInVideo").checked=s.ingInVideo!==false;setMode(s.mode||"image")}
+["prompt","camera","trans","dur","caption"].forEach(id=>$(id).addEventListener("input",saveSettings));
+["letterbox","titleCard","ingInVideo"].forEach(id=>$(id).addEventListener("change",saveSettings));
+
+/* ---------- prompt tools ---------- */
+$("surprise").onclick=()=>{$("prompt").value=IDEAS[Math.floor(Math.random()*IDEAS.length)];saveSettings();$("prompt").focus()};
+$("copyPrompt").onclick=async()=>{try{await navigator.clipboard.writeText($("prompt").value);toast("Prompt copy ہو گیا 📋")}catch(e){toast("Copy نہ ہو سکا")}};
+function localEnhance(p){return p.replace(/\.?\s*$/,"")+", cinematic composition, golden hour light, rich detail, depth of field, professional color grading, ultra detailed"}
+$("enhance").onclick=async()=>{const p=$("prompt").value.trim();if(!p){toast("پہلے prompt لکھیں");return}
+setStatus("Enhancing… prompt بہتر ہو رہا ہے");$("enhance").disabled=true;
+try{abortCtl=new AbortController();const to=setTimeout(()=>abortCtl.abort(),20000);
+const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(
+"Enhance this image/video prompt into one rich detailed cinematic sentence. Reply with only the prompt, no quotes: "+p),
+{signal:abortCtl.signal});clearTimeout(to);
+const t=(await r.text()).trim();
+if(r.ok&&t.length>20&&t.length<900&&!/error|limit|402/i.test(t.slice(0,60))){$("prompt").value=t;setStatus("Prompt enhanced ✨")}
+else{$("prompt").value=localEnhance(p);setStatus("Prompt enhanced ✨ (مقامی انداز)")}
+}catch(e){$("prompt").value=localEnhance(p);setStatus("Prompt enhanced ✨ (مقامی انداز)")}
+finally{$("enhance").disabled=false;saveSettings()}};
+
+/* ---------- ingredients ---------- */
+function compressFile(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const i=new Image();
+i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height));const c=document.createElement("canvas");
+c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.86))};i.onerror=rej;i.src=url})}
+function renderIngredients(){const box=$("ingList");box.innerHTML="";
+ingredients.forEach((d,i)=>{const f=document.createElement("figure");const im=document.createElement("img");im.src=d;im.alt="ingredient";
+const x=document.createElement("button");x.textContent="✖";x.title="ہٹائیں";
+x.onclick=()=>{ingredients.splice(i,1);renderIngredients()};f.append(im,x);box.append(f)});
+$("ingToScenes").disabled=!ingredients.length}
+$("ingFile").onchange=async e=>{for(const f of e.target.files){try{ingredients.push(await compressFile(f))}catch(_){}}
+e.target.value="";renderIngredients();if(ingredients.length)toast(ingredients.length+" تصاویر شامل ہو گئیں 🖼")};
+$("ingToScenes").onclick=()=>{for(const d of ingredients)scenes.push({url:d,prompt:"میری تصویر",camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4});
+saveScenes();toast("Storyboard میں شامل ہو گئیں 🎞");document.getElementById("scenes").scrollIntoView({behavior:"smooth"})};
+$("audioFile").onchange=e=>{const f=e.target.files[0];if(audioURL)URL.revokeObjectURL(audioURL);
+audioURL=f?URL.createObjectURL(f):null;if(f)toast("آڈیو شامل ہو گئی 🎵 — ویڈیو میں لگے گی")};
+
+/* ---------- gallery ---------- */
+let gallery=loadLS("azharflow_gallery",[]);
+let scenes=loadLS("azharflow_scenes",[]);
+function saveGal(){if(!saveLS("azharflow_gallery",gallery.slice(0,40))){gallery=gallery.slice(0,12);saveLS("azharflow_gallery",gallery)}renderGal()}
+function renderGal(){const g=$("gallery");
+g.innerHTML=gallery.length?gallery.map((it,i)=>`<figure><img src="${esc(it.url)}" loading="lazy" data-open="${i}" alt="">
+<figcaption>${esc(it.prompt)}</figcaption><div class="acts">
+<button data-open="${i}">کھولیں</button><button data-scene="${i}">➕ سین</button><button data-delg="${i}">🗑</button>
+</div></figure>`).join(""):'<p class="muted">ابھی خالی ہے — پہلی تصویر بنائیں 🖼</p>';
+g.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{const it=gallery[+el.dataset.open];showImage(it.url,it.prompt,it.seed)});
+g.querySelectorAll("[data-scene]").forEach(el=>el.onclick=()=>{const it=gallery[+el.dataset.scene];
+scenes.push({url:it.url,prompt:it.prompt,camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4});saveScenes();toast("سین شامل ہو گیا 🎞")});
+g.querySelectorAll("[data-delg]").forEach(el=>el.onclick=()=>{gallery.splice(+el.dataset.delg,1);saveGal()})}
+$("clearGal").onclick=()=>{gallery=[];saveGal();toast("Gallery صاف ہو گئی")};
+
+/* ---------- stage ---------- */
+function stageLoading(text){$("stage").innerHTML=`<div><div class="spin"></div>
+<p class="muted" style="margin-top:14px">${esc(text)}</p></div><div class="shimmer"></div>`}
+function showInfo(items){const b=$("infoBar");b.style.display="flex";b.innerHTML=items.map(x=>`<span>${esc(x)}</span>`).join("")}
+function showImage(url,prompt,seed){curImg={url,prompt,seed};$("stage").innerHTML="";
+const i=document.createElement("img");i.src=url;i.alt=prompt;$("stage").append(i);
+$("dlImg").disabled=false;$("addScene").disabled=false;$("variation").disabled=false;
+showInfo(["🖼 "+ratio,style,seed?("Seed "+seed):"AI image","بالکل فری"])}
+$("fullBtn").onclick=()=>{const s=$("stage");if(document.fullscreenElement)document.exitFullscreen();
+else if(s.requestFullscreen)s.requestFullscreen()};
+$("dlImg").onclick=async()=>{if(!curImg)return;try{const r=await fetch(curImg.url);if(!r.ok)throw 0;
+dl(URL.createObjectURL(await r.blob()),"azhar-flow-image.jpg");toast("تصویر ڈاؤن لوڈ ہو گئی ⬇")}
+catch(e){window.open(curImg.url,"_blank");toast("تصویر نئی ونڈو میں کھل گئی — وہاں سے save کریں")}};
+$("dlVid").onclick=()=>{if(curVideoURL){dl(curVideoURL,"azhar-flow-video."+curVideoExt);toast("ویڈیو ڈاؤن لوڈ ہو گئی ⬇")}};
+$("addScene").onclick=()=>{if(!curImg)return;
+scenes.push({url:curImg.url,prompt:curImg.prompt,camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4});
+saveScenes();toast("Storyboard میں شامل ہو گیا 🎞")};
+$("variation").onclick=()=>{if(curImg&&!busy)generate(curImg.prompt)};
+
+/* ---------- image generation (free, with real retry) ---------- */
+async function fetchImage(prompt){
+const[w,h]=imgSize();let lastErr=null;
+for(let attempt=1;attempt<=4;attempt++){
+if(cancelFlag)throw new Error("cancelled");
+const seed=Math.floor(Math.random()*1e9);lastSeed=seed;
+const full=prompt+", "+STYLES[style];
+const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(full)+
+"?width="+w+"&height="+h+"&seed="+seed+"&nologo=true";
+progress(12+attempt*10,"تصویر بن رہی ہے… کوشش "+attempt);
+try{abortCtl=new AbortController();const to=setTimeout(()=>abortCtl.abort(),90000);
+const r=await fetch(url,{signal:abortCtl.signal});clearTimeout(to);
+if(r.ok){const blob=await r.blob();
+if(blob.type.startsWith("image")&&blob.size>3000)return{url,blobURL:URL.createObjectURL(blob),seed}}
+let wait=45;try{const j=await r.json();const m=String(j?.error?.message||"").match(/Retry after (\d+)s/);if(m)wait=+m[1]}catch(_){}
+lastErr=new Error("HTTP "+r.status);
+if(attempt<4)await countdown(Math.min(wait,60),"فری حد آ گئی ہے");
+}catch(e){if(cancelFlag||e.message==="cancelled")throw e;lastErr=e;
+if(attempt<4)await countdown(8,"رابطہ رک گیا ہے")}}
+throw lastErr||new Error("generation failed")}
+
+/* ---------- storyboard ---------- */
+function saveScenes(){if(!saveLS("azharflow_scenes",scenes))toast("سین محفوظ نہ ہو سکے (جگہ کم ہے) — ویڈیو ابھی بنا لیں");renderScenes()}
+function renderScenes(){const total=scenes.reduce((a,s)=>a+(+s.dur||4),0);
+$("sceneCount").textContent=scenes.length?`(${scenes.length} scenes • کل ${total} سیکنڈ)`:"";
+$("scenes").innerHTML=scenes.length?scenes.map((s,i)=>`<div class="scene">
+<div class="top"><img src="${esc(s.url)}" alt=""><div class="meta"><b>Scene ${i+1}</b>
+<p>${esc(s.prompt)}</p></div></div>
+<div class="row">
+<select data-cam="${i}">${CAMERAS.map(c=>`<option value="${c}" ${c===s.camera?"selected":""}>${c}</option>`).join("")}</select>
+<input type="number" data-dur="${i}" value="${+s.dur||4}" min="2" max="12" title="Seconds">
+<input type="text" data-cap="${i}" value="${esc(s.caption||"")}" placeholder="Caption — لکھائی">
+</div><div class="row">
+<button class="mini" data-up="${i}" ${i===0?"disabled":""}>⬆ اوپر</button>
+<button class="mini" data-down="${i}" ${i===scenes.length-1?"disabled":""}>⬇ نیچے</button>
+<button class="mini" data-dup="${i}">⧉ نقل</button>
+<button class="mini" data-del="${i}">🗑 حذف</button>
+</div></div>`).join("")
+:'<p class="muted">Storyboard خالی ہے — تصویر بنا کر ➕ دبائیں، اپنی تصاویر شامل کریں، یا Storyboard mode میں Generate کریں۔</p>';
+const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onchange=()=>fn(el));
+on("[data-cam]",el=>{scenes[+el.dataset.cam].camera=el.value;saveScenes()});
+on("[data-dur]",el=>{scenes[+el.dataset.dur].dur=Math.max(2,Math.min(12,+el.value||4));saveScenes()});
+on("[data-cap]",el=>{scenes[+el.dataset.cap].caption=el.value;saveScenes()});
+document.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{scenes.splice(+el.dataset.del,1);saveScenes()});
+document.querySelectorAll("[data-dup]").forEach(el=>el.onclick=()=>{scenes.splice(+el.dataset.dup+1,0,{...scenes[+el.dataset.dup]});saveScenes()});
+document.querySelectorAll("[data-up]").forEach(el=>el.onclick=()=>{const i=+el.dataset.up;[scenes[i-1],scenes[i]]=[scenes[i],scenes[i-1]];saveScenes()});
+document.querySelectorAll("[data-down]").forEach(el=>el.onclick=()=>{const i=+el.dataset.down;[scenes[i+1],scenes[i]]=[scenes[i],scenes[i+1]];saveScenes()})}
+$("clearStory").onclick=()=>{scenes=[];saveScenes();toast("Storyboard صاف ہو گیا")};
+function storyList(){let list=scenes.map(s=>({...s}));
+if($("titleCard").checked&&list.length)list.unshift({url:list[0].url,prompt:"عنوان",camera:"zoomin",
+caption:$("caption").value||"Azhar Flow",dur:2.5,title:true});
+return list}
+$("previewStory").onclick=async()=>{if(busy)return;const list=storyList();
+if(!list.length){toast("پہلے scenes شامل کریں 🎞");return}
+await runRender(list,false)};
+$("renderStory").onclick=async()=>{if(busy)return;const list=storyList();
+if(!list.length){toast("پہلے scenes شامل کریں 🎞");return}
+await runRender(list,true)};
+
+/* ---------- cinematic render ---------- */
+const ease=t=>t*t*(3-2*t);
+function drawCover(ctx,img,W,H,t,camera,alpha,offX,extra){
+const e=ease(Math.max(0,Math.min(1,t)));
+const base=Math.max(W/img.width,H/img.height);
+let scale=base*1.14,dx=0,dy=0;
+if(camera==="zoomin")scale=base*(1.05+0.20*e);
+else if(camera==="zoomout")scale=base*(1.25-0.20*e);
+else if(camera==="dolly"){scale=base*(1.06+0.16*e);dx=(e-0.5)*W*0.05}
+else if(camera==="panleft")dx=(0.5-e)*W*0.09;
+else if(camera==="panright")dx=(e-0.5)*W*0.09;
+else if(camera==="tiltup")dy=(0.5-e)*H*0.09;
+else if(camera==="tiltdown")dy=(e-0.5)*H*0.09;
+else if(camera==="static")scale=base*1.02;
+scale*=extra||1;
+const w=img.width*scale,h=img.height*scale;
+ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+ctx.drawImage(img,(W-w)/2+dx+(offX||0),(H-h)/2+dy,w,h);ctx.restore()}
+function drawCaption(ctx,text,W,H,title){
+if(!text)return;const fs=Math.round(H*(title?0.075:0.042));
+ctx.font=`700 ${fs}px system-ui,"Noto Nastaliq Urdu",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+const maxW=W*0.86;let lines=[text];
+if(ctx.measureText(text).width>maxW){const words=text.split(/\s+/);lines=[];let cur="";
+for(const wd of words){if(ctx.measureText(cur+" "+wd).width>maxW&&cur){lines.push(cur);cur=wd}else cur=cur?cur+" "+wd:wd}
+if(cur)lines.push(cur)}
+const lh=fs*1.55,bh=lh*lines.length+fs*0.7;
+const tw=Math.min(maxW,Math.max(...lines.map(l=>ctx.measureText(l).width)));
+const bx=(W-tw)/2-fs*0.9,by=(title?H*0.5:H*0.90)-bh/2;
+ctx.fillStyle=title?"rgba(5,8,16,0.55)":"rgba(5,8,16,0.48)";
+ctx.beginPath();
+if(ctx.roundRect)ctx.roundRect(bx,by,tw+fs*1.8,bh,Math.min(28,bh/2));else ctx.rect(bx,by,tw+fs*1.8,bh);
+ctx.fill();ctx.strokeStyle="rgba(232,182,76,.55)";ctx.lineWidth=Math.max(1,H*0.0016);ctx.stroke();
+ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=10;ctx.fillStyle="#fff";
+lines.forEach((l,i)=>ctx.fillText(l,W/2,by+fs*0.35+lh*(i+0.5)));ctx.shadowBlur=0}
+async function runRender(list,record){
+if(busy)return;busy=true;cancelFlag=false;setBusyUI(true);
+try{
+const[W,H]=outSize();const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+$("stage").innerHTML="";$("stage").append(cv);
+setStatus(record?"Rendering video… ویڈیو بن رہی ہے 🎬":"Preview چل رہا ہے ▶");
+progress(3,record?"تصاویر لوڈ ہو رہی ہیں":"Preview");
+const imgs=[];
+for(let i=0;i<list.length;i++){imgs.push(await loadImg(list[i].url));
+progress(3+((i+1)/list.length)*10,"تصاویر لوڈ ہو رہی ہیں "+(i+1)+"/"+list.length)}
+let rec=null,chunks=[],done=null,audioEl=null,audioCtx=null;
+if(record){
+const stream=cv.captureStream(30);
+if(audioURL){try{audioEl=new Audio(audioURL);audioEl.crossOrigin="anonymous";
+audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+const src=audioCtx.createMediaElementSource(audioEl);
+const dest=audioCtx.createMediaStreamDestination();src.connect(dest);src.connect(audioCtx.destination);
+dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){audioEl=null}}
+const mimes=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp9","video/webm"];
+const mime=mimes.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+curVideoExt=mime.includes("mp4")?"mp4":"webm";
+rec=new MediaRecorder(stream,{mimeType:mime||undefined,
+videoBitsPerSecond:quality==="Ultra"?16000000:quality==="High"?10000000:6000000});
+rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+done=new Promise(r=>rec.onstop=r);rec.start(250);
+if(audioEl){try{await audioCtx.resume();await audioEl.play()}catch(e){}}}
+const total=list.reduce((a,s)=>a+(+s.dur||4),0);let elapsed=0;const tr=$("trans").value;
+for(let idx=0;idx<list.length;idx++){
+const s=list[idx],dur=+s.dur||4,start=performance.now();
+while(true){
+if(cancelFlag)throw new Error("cancelled");
+const t=Math.min(1,(performance.now()-start)/(dur*1000));
+ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+const fadeIn=idx>0&&tr!=="none"?Math.min(1,t*dur/0.65):1;
+if(idx>0&&fadeIn<1)drawCover(ctx,imgs[idx-1],W,H,1,list[idx-1].camera||"zoomin",1,0,1);
+let offX=0,extra=1,alpha=fadeIn;
+if(tr==="slide"&&fadeIn<1){offX=(1-ease(fadeIn))*W*0.35;alpha=1}
+if(tr==="zoom"&&fadeIn<1)extra=0.92+0.08*ease(fadeIn);
+drawCover(ctx,imgs[idx],W,H,t,s.camera||"zoomin",alpha,offX,extra);
+if(tr==="fade"&&t*dur>dur-0.45&&idx===list.length-1){
+ctx.fillStyle=`rgba(0,0,0,${(t*dur-(dur-0.45))/0.45})`;ctx.fillRect(0,0,W,H)}
+const vg=ctx.createRadialGradient(W/2,H/2,H*0.45,W/2,H/2,H*0.98);
+vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.30)");
+ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+if($("letterbox").checked){const bh=Math.round(H*0.09);ctx.fillStyle="#000";
+ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh)}
+drawCaption(ctx,s.caption,W,H,!!s.title);
+progress(13+((elapsed+t*dur)/total)*85,(record?"Render":"Preview")+" — Scene "+(idx+1)+"/"+list.length);
+if(t>=1)break;
+await new Promise(r=>requestAnimationFrame(r))}
+elapsed+=dur}
+if(record){
+await sleep(180);
+if(audioEl){audioEl.pause()}
+rec.stop();await done;
+let blob=new Blob(chunks,{type:curVideoExt==="mp4"?"video/mp4":"video/webm"});
+try{const head=new Uint8Array(await blob.slice(0,16).arrayBuffer());
+const isWebM=head[0]===0x1a&&head[1]===0x45&&head[2]===0xdf&&head[3]===0xa3;
+const isMP4=String.fromCharCode(head[4],head[5],head[6],head[7])==="ftyp";
+if(isWebM&&curVideoExt!=="webm"){curVideoExt="webm";blob=new Blob(chunks,{type:"video/webm"})}
+else if(isMP4&&curVideoExt!=="mp4"){curVideoExt="mp4";blob=new Blob(chunks,{type:"video/mp4"})}}catch(_){}
+if(curVideoURL)URL.revokeObjectURL(curVideoURL);
+curVideoURL=URL.createObjectURL(blob);
+$("stage").innerHTML="";const v=document.createElement("video");
+v.src=curVideoURL;v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;$("stage").append(v);
+$("dlVid").disabled=false;
+showInfo(["🎬 "+W+"×"+H,total+" سیکنڈ",(blob.size/1048576).toFixed(2)+" MB",curVideoExt.toUpperCase(),"بالکل فری"]);
+setStatus("Video ready ✅ ("+(blob.size/1048576).toFixed(2)+" MB) — ⬇ Video دبا کر ڈاؤن لوڈ کریں");
+toast("ویڈیو تیار ہے 🎬")}
+else setStatus("Preview مکمل ▶ — پسند آئے تو Render full video دبائیں");
+progressDone();
+}catch(e){
+if(e.message==="cancelled")setStatus("رک گیا — Cancel کر دیا گیا ✖");
+else{setStatus("ویڈیو نہ بن سکی — دوبارہ کوشش کریں");console.error(e)}
+$("progWrap").style.display="none";
+}finally{busy=false;setBusyUI(false)}}
+
+/* ---------- generate ---------- */
+function setBusyUI(on){$("gen").disabled=on;$("renderStory").disabled=on;$("previewStory").disabled=on;
+$("cancelBtn").style.display=on?"block":"none"}
+$("cancelBtn").onclick=()=>{cancelFlag=true;if(abortCtl)abortCtl.abort();setStatus("رک رہا ہے…")};
+async function generate(forcePrompt){
+if(busy)return;const p=(forcePrompt||$("prompt").value).trim();
+if(!p){toast("پہلے prompt لکھیں ✍");$("prompt").focus();return}
+busy=true;cancelFlag=false;setBusyUI(true);saveSettings();
+const t0=Date.now();stageLoading("تصویر بن رہی ہے… AI کام کر رہا ہے");
+setStatus("Generating… بن رہا ہے");progress(6,"شروع");
+try{
+const{url,blobURL,seed}=await fetchImage(p);
+progress(88,"تصویر آ گئی");
+showImage(blobURL,p,seed);curImg.url=url;curImg.blobURL=blobURL;
+gallery.unshift({url,prompt:p,seed});saveGal();
+const secs=((Date.now()-t0)/1000).toFixed(1);
+setStatus("Done in "+secs+"s ✅ تصویر تیار ہے");
+progressDone();busy=false;setBusyUI(false);
+if(mode==="video"){
+let list=[{url,prompt:p,camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4}];
+if($("ingInVideo").checked)for(const d of ingredients)
+list.push({url:d,prompt:"میری تصویر",camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4});
+if($("titleCard").checked)list.unshift({url,prompt:"عنوان",camera:"zoomin",caption:$("caption").value||"Azhar Flow",dur:2.5,title:true});
+await runRender(list,true)}
+else if(mode==="story"){
+scenes.push({url,prompt:p,camera:$("camera").value,caption:$("caption").value||"",dur:+$("dur").value||4});
+saveScenes();toast("سین Storyboard میں شامل ہو گیا 🎞");
+setStatus("Scene تیار اور شامل ہو گیا ✅ — اگلا سین بنائیں یا Render دبائیں")}
+}catch(e){
+if(e.message==="cancelled"||cancelFlag)setStatus("رک گیا — Cancel کر دیا گیا ✖");
+else setStatus("تصویر نہ بن سکی — فری حد یا رابطے کا مسئلہ، تھوڑی دیر بعد دوبارہ کوشش کریں");
+$("progWrap").style.display="none";
+if(!curImg)$("stage").innerHTML='<div class="empty"><div class="big">🎬</div><p class="muted">Prompt لکھیں اور Generate دبائیں</p></div>';
+}finally{busy=false;setBusyUI(false)}}
+$("gen").onclick=()=>generate();
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")generate()});
+
+/* ---------- language / init ---------- */
+let urdu=false;
+$("langBtn").onclick=()=>{urdu=!urdu;document.documentElement.dir=urdu?"rtl":"ltr";
+document.documentElement.lang=urdu?"ur":"en";
+$("tag").textContent=urdu?"فری AI ویڈیو اور امیج اسٹوڈیو • کوئی API key نہیں":"Free AI Video & Image Studio • بالکل فری، کوئی API key نہیں";
+toast(urdu?"اردو سمت آن ہو گئی":"English direction on")};
+restoreSettings();buildChips();setMode(mode);renderGal();renderScenes();renderIngredients();
+</script>
+</body></html>
