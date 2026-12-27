@@ -2,11 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://masoodazhar.is-a.dev/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://masoodazhar.is-a.dev/azhar-ai/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://masoodazhar.is-a.dev/azhar-muse/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://masoodazhar.is-a.dev/azhar-flow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://masoodazhar.is-a.dev/azhar-host/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>
-
-
-
-
-
-
