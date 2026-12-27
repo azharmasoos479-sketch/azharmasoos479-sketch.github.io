@@ -59,6 +59,11 @@ canvas{display:block}
 .pbtn{font-family:inherit;font-size:21px;font-weight:700;color:#06351f;background:linear-gradient(180deg,#ffe082,#ffb52e);
  border:none;border-radius:999px;padding:8px 42px 14px;cursor:pointer;min-width:240px}
 .pbtn.alt{background:rgba(255,255,255,.92)}
+#vignette{position:fixed;inset:0;z-index:15;pointer-events:none;
+ background:radial-gradient(ellipse at center,transparent 58%,rgba(10,18,14,.34) 100%)}
+#volWrap{position:absolute;top:66px;inset-inline-end:12px;pointer-events:auto;background:rgba(6,53,31,.72);
+ border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:7px 12px;display:flex;align-items:center;gap:7px;color:#fff;font-size:15px}
+#volSlider{width:86px;accent-color:#ffb52e}
 #toast{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(6,53,31,.82);color:#fff;
  padding:2px 26px 10px;border-radius:999px;font-size:17px;line-height:1.9;display:none;white-space:nowrap;
  border:1.5px solid rgba(255,215,94,.7)}
@@ -80,6 +85,7 @@ canvas{display:block}
   </div>
 </div>
 
+<div id="vignette"></div>
 <div id="hud">
   <div id="minimapWrap"><canvas id="minimap" width="296" height="296"></canvas></div>
   <div id="placeName">Kohat Bazaar</div>
@@ -88,6 +94,7 @@ canvas{display:block}
     <button class="hbtn" id="camBtn" title="Camera">📷</button>
     <button class="hbtn" id="pauseBtn" title="Pause">⏸</button>
   </div>
+  <div id="volWrap">🔊<input id="volSlider" type="range" min="0" max="100" value="90" title="Volume"></div>
   <div id="speedo"><div id="speedVal">0</div><small>km/h</small></div>
   <button id="actionBtn">Get In</button>
   <div id="joyBase"><div id="joyKnob"></div></div>
@@ -107,6 +114,7 @@ canvas{display:block}
 {"imports":{"three":"./lib/three.module.js"}}
 </script>
 <script src="textures.js"></script>
+<script src="pbr.js"></script>
 <script src="assets1.js"></script>
 <script src="assets2.js"></script>
 <script src="assets3.js"></script>
