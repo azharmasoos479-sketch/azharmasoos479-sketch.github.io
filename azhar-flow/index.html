@@ -33,7 +33,9 @@ progress{width:100%;height:12px}.ing{display:flex;gap:8px;flex-wrap:wrap}.ing im
 <label id="lPrompt">Prompt — کیا بنانا ہے؟</label>
 <textarea id="prompt" placeholder="A cinematic shot of a majestic mosque at golden sunrise, birds flying, mist over a river..."></textarea>
 <div class="row" style="margin-top:8px"><button id="enhance">✨ Enhance prompt</button><button id="surprise">🎲 Surprise me</button></div>
+<label>Realistic presets — تیار نمونے</label><div class="chips" id="presets"></div>
 <label>Style</label><div class="chips" id="styles"></div>
+<label>Quality / Resolution</label><div class="chips" id="quality"></div>
 <label>Aspect ratio</label><div class="chips" id="ratios"></div>
 <label>Ingredients / Frames (اپنی تصاویر شامل کریں)</label>
 <input type="file" id="ingFile" accept="image/*" multiple><div class="ing" id="ingList" style="margin-top:8px"></div>
@@ -42,6 +44,7 @@ progress{width:100%;height:12px}.ing{display:flex;gap:8px;flex-wrap:wrap}.ing im
 <label>Transition</label><select id="trans"><option value="fade">Fade</option><option value="slide">Slide</option><option value="none">None</option></select>
 <label>Duration per scene (seconds)</label><input type="number" id="dur" value="4" min="2" max="10">
 <label>Caption (ویڈیو پر لکھائی)</label><input type="text" id="caption" placeholder="Azhar Technologies">
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="letterbox" style="width:auto"> 🎞 Cinematic letterbox bars</label>
 </div>
 <div class="row" style="margin-top:16px"><button class="primary" id="gen">Generate</button></div>
 <p class="muted" id="status"></p><progress id="prog" value="0" max="100" style="display:none"></progress>
@@ -55,18 +58,27 @@ progress{width:100%;height:12px}.ing{display:flex;gap:8px;flex-wrap:wrap}.ing im
 </section></div>
 <script>
 const $=id=>document.getElementById(id);
-let mode='image',style='Cinematic',ratio='16:9',curImg=null,curVideoURL=null,ingredients=[];
-const STYLES={Cinematic:'cinematic film still, dramatic lighting, shallow depth of field, ultra detailed',Realistic:'photorealistic, 8k, natural light, sharp focus',Anime:'anime style, vibrant colors, studio quality',Product:'professional product photography, studio lighting, clean background',Islamic:'beautiful Islamic architecture, golden hour, serene atmosphere',Nature:'breathtaking nature photography, vivid colors, national geographic style',Portrait:'professional portrait photography, soft light, detailed skin','3D':'3d render, pixar style, soft lighting, high quality'};
+let mode='image',style='Professional Realistic',ratio='16:9',quality='High',curImg=null,curVideoURL=null,ingredients=[];
+const STYLES={'Professional Realistic':'photorealistic, shot on Canon EOS R5, 85mm lens, natural light, ultra detailed skin and texture, sharp focus, true colors, professional photography, 8k detail, avoid cartoon, illustration, CGI, blurry, deformed hands, distorted face, watermark, text artifacts',Cinematic:'cinematic film still, dramatic lighting, shallow depth of field, ultra detailed',Realistic:'photorealistic, 8k, natural light, sharp focus',Anime:'anime style, vibrant colors, studio quality',Product:'professional product photography, studio lighting, clean background',Islamic:'beautiful Islamic architecture, golden hour, serene atmosphere',Nature:'breathtaking nature photography, vivid colors, national geographic style',Portrait:'professional portrait photography, soft light, detailed skin','3D':'3d render, pixar style, soft lighting, high quality'};
 const SIZES={'16:9':[1280,720],'9:16':[720,1280],'1:1':[1024,1024],'4:3':[1152,864]};
 for(const s of Object.keys(STYLES)){const b=document.createElement('button');b.className='chip'+(s===style?' on':'');b.textContent=s;b.onclick=()=>{style=s;document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===s))};$('styles').append(b)}
 for(const r of Object.keys(SIZES)){const b=document.createElement('button');b.className='chip'+(r===ratio?' on':'');b.textContent=r;b.onclick=()=>{ratio=r;document.querySelectorAll('#ratios .chip').forEach(c=>c.classList.toggle('on',c.textContent===r))};$('ratios').append(b)}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('gen').textContent=mode==='image'?'🖼 Generate image':mode==='video'?'🎬 Generate video':'🎞 Generate scene image'});
+const QUALITY={Standard:1,High:1.5,Ultra:2};
+for(const q of Object.keys(QUALITY)){const b=document.createElement('button');b.className='chip'+(q===quality?' on':'');b.textContent=q+(q==='Standard'?' 1280':q==='High'?' 1920':' 2560');b.onclick=()=>{quality=q;document.querySelectorAll('#quality .chip').forEach(c=>c.classList.toggle('on',c===b))};$('quality').append(b)}
+const PRESETS={'👤 انسان':'A photorealistic portrait of a dignified Pakistani scholar with black turban and white shalwar kameez, sitting in soft window light, calm confident expression','🏔 منظر':'A photorealistic mountain valley in northern Pakistan at golden sunrise, river flowing, pine trees, morning mist','📦 پروڈکٹ':'A photorealistic professional product photo of a premium perfume bottle on dark marble, soft studio light, water droplets','🕌 مدرسہ/مسجد':'A photorealistic white marble mosque at golden hour, students in white caps walking in the courtyard, warm sunlight','💼 کاروبار':'A photorealistic modern small business shop interior in Pakistan, happy shopkeeper at counter, shelves with products, bright natural light'};
+for(const k of Object.keys(PRESETS)){const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{$('prompt').value=PRESETS[k];style='Professional Realistic';document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===style));setStatus('Preset تیار ہے — Generate دبائیں')};$('presets').append(b)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;const QUALITY={Standard:1,High:1.5,Ultra:2};
+for(const q of Object.keys(QUALITY)){const b=document.createElement('button');b.className='chip'+(q===quality?' on':'');b.textContent=q+(q==='Standard'?' 1280':q==='High'?' 1920':' 2560');b.onclick=()=>{quality=q;document.querySelectorAll('#quality .chip').forEach(c=>c.classList.toggle('on',c===b))};$('quality').append(b)}
+const PRESETS={'👤 انسان':'A photorealistic portrait of a dignified Pakistani scholar with black turban and white shalwar kameez, sitting in soft window light, calm confident expression','🏔 منظر':'A photorealistic mountain valley in northern Pakistan at golden sunrise, river flowing, pine trees, morning mist','📦 پروڈکٹ':'A photorealistic professional product photo of a premium perfume bottle on dark marble, soft studio light, water droplets','🕌 مدرسہ/مسجد':'A photorealistic white marble mosque at golden hour, students in white caps walking in the courtyard, warm sunlight','💼 کاروبار':'A photorealistic modern small business shop interior in Pakistan, happy shopkeeper at counter, shelves with products, bright natural light'};
+for(const k of Object.keys(PRESETS)){const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{$('prompt').value=PRESETS[k];style='Professional Realistic';document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===style));setStatus('Preset تیار ہے — Generate دبائیں')};$('presets').append(b)}
+document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('gen').textContent=mode==='image'?'🖼 Generate image':mode==='video'?'🎬 Generate video':'🎞 Generate scene image'});
 const IDEAS=['A majestic white mosque at golden sunrise, mist over a calm river, birds in the sky','A futuristic city in the mountains at dusk, flying cars, neon lights','A brave young falcon soaring above green valleys of Kohat, cinematic','An old bazaar street with colorful spices and lanterns, warm evening light','A robot teacher in a bright classroom helping happy students','Snowy peaks under a starry night sky with the Milky Way'];
 $('surprise').onclick=()=>$('prompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)];
 $('enhance').onclick=async()=>{const p=$('prompt').value.trim();if(!p)return;setStatus('Enhancing…');try{const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Enhance this image/video prompt into one rich detailed cinematic sentence, reply with only the prompt: '+p));const t=(await r.text()).trim();if(t)$('prompt').value=t;setStatus('Prompt enhanced ✨')}catch(e){setStatus('Enhance failed — original prompt kept')}};
 function setStatus(t){$('status').textContent=t}
 $('ingFile').onchange=e=>{for(const f of e.target.files){const rd=new FileReader();rd.onload=()=>{ingredients.push(rd.result);const i=document.createElement('img');i.src=rd.result;$('ingList').append(i)};rd.readAsDataURL(f)}};
-function imgURL(prompt){const[w,h]=SIZES[ratio];const seed=Math.floor(Math.random()*1e9);return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+STYLES[style])+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true'}
+function outSize(){const[w,h]=SIZES[ratio],f=QUALITY[quality];return[Math.round(w*f),Math.round(h*f)]}
+function imgURL(prompt){const[w,h]=outSize();const seed=Math.floor(Math.random()*1e9);return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+STYLES[style])+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true'}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 let gallery=JSON.parse(localStorage.getItem('azharflow_gallery')||'[]');
 let scenes=JSON.parse(localStorage.getItem('azharflow_scenes')||'[]');
@@ -76,7 +88,7 @@ document.querySelectorAll('#gallery figure').forEach((f,i)=>f.onclick=()=>showIm
 function showImage(url,prompt){curImg={url,prompt};$('stage').innerHTML='';const i=document.createElement('img');i.src=url;$('stage').append(i);$('dlImg').disabled=false;$('addScene').disabled=false}
 $('gen').onclick=async()=>{const p=$('prompt').value.trim();if(!p){setStatus('پہلے prompt لکھیں');return}
 $('gen').disabled=true;setStatus('Generating… بن رہا ہے');const t0=Date.now();
-try{const url=imgURL(p);await loadImg(url);showImage(url,p);gallery.unshift({url,prompt:p});saveGal();
+try{let url=imgURL(p);try{await loadImg(url)}catch(e1){setStatus('Free limit — 15 سیکنڈ بعد خود دوبارہ کوشش…');await new Promise(r=>setTimeout(r,15000));url=imgURL(p);await loadImg(url)}showImage(url,p);gallery.unshift({url,prompt:p});saveGal();
 setStatus('Done in '+((Date.now()-t0)/1000).toFixed(1)+'s ✅');
 if(mode==='video'){await renderVideo([{url,prompt:p,camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value}])}
 if(mode==='story'){addScene(url,p)}
@@ -96,25 +108,29 @@ document.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{scenes.splic
 $('clearStory').onclick=()=>{scenes=[];saveScenes()};
 $('renderStory').onclick=async()=>{let list=[...scenes];for(const d of ingredients)list.push({url:d,prompt:'ingredient',camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value});
 if(!list.length){setStatus('پہلے scenes شامل کریں');return}await renderVideo(list)};
-function drawScene(ctx,img,W,H,t,camera){const base=Math.max(W/img.width,H/img.height);let scale=base*1.15,dx=0,dy=0;
-if(camera==='zoomin')scale=base*(1.05+0.25*t);else if(camera==='zoomout')scale=base*(1.3-0.25*t);
-else if(camera==='panleft')dx=(0.5-t)*W*0.12;else if(camera==='panright')dx=(t-0.5)*W*0.12;
-else if(camera==='tiltup')dy=(0.5-t)*H*0.12;else if(camera==='tiltdown')dy=(t-0.5)*H*0.12;
+function drawScene(ctx,img,W,H,tt,camera){const t=tt*tt*(3-2*tt);const base=Math.max(W/img.width,H/img.height);let scale=base*1.12,dx=0,dy=0;
+if(camera==='zoomin')scale=base*(1.04+0.18*t);else if(camera==='zoomout')scale=base*(1.22-0.18*t);
+else if(camera==='panleft')dx=(0.5-t)*W*0.08;else if(camera==='panright')dx=(t-0.5)*W*0.08;
+else if(camera==='tiltup')dy=(0.5-t)*H*0.08;else if(camera==='tiltdown')dy=(t-0.5)*H*0.08;
 const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(W-w)/2+dx,(H-h)/2+dy,w,h)}
 async function renderVideo(list){setStatus('Rendering video… ویڈیو بن رہی ہے');$('prog').style.display='block';
-const[W,H]=SIZES[ratio];const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+const[W,H]=outSize();const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 $('stage').innerHTML='';$('stage').append(cv);
 const imgs=[];for(const s of list)imgs.push(await loadImg(s.url));
 const stream=cv.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
-const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:quality==='Ultra'?16000000:quality==='High'?10000000:6000000});const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
 const done=new Promise(r=>rec.onstop=r);rec.start(200);
 const total=list.reduce((a,s)=>a+s.dur,0);let elapsed=0;
 for(let idx=0;idx<list.length;idx++){const s=list[idx],img=imgs[idx];const start=performance.now();
 while(true){const t=Math.min(1,(performance.now()-start)/(s.dur*1000));const f=t*s.dur*30,frames=s.dur*30;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
 drawScene(ctx,img,W,H,t,s.camera||'zoomin');
-const tr=$('trans').value;if(tr==='fade'&&idx>0&&f<15){ctx.fillStyle=`rgba(0,0,0,${1-f/15})`;ctx.fillRect(0,0,W,H)}
-if(tr==='fade'&&f>frames-15){ctx.fillStyle=`rgba(0,0,0,${(f-(frames-15))/15})`;ctx.fillRect(0,0,W,H)}
-if(s.caption){ctx.font=`bold ${Math.round(H*0.045)}px system-ui`;ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=12;ctx.fillStyle='#fff';ctx.fillText(s.caption,W/2,H*0.92);ctx.shadowBlur=0}
+const tr=$('trans').value,F=Math.round(frames*0.18);if(tr==='fade'&&idx>0&&f<F){ctx.fillStyle=`rgba(0,0,0,${1-f/F})`;ctx.fillRect(0,0,W,H)}
+if(tr==='fade'&&f>frames-F){ctx.fillStyle=`rgba(0,0,0,${(f-(frames-F))/F})`;ctx.fillRect(0,0,W,H)}
+const vg=ctx.createRadialGradient(W/2,H/2,H*0.45,W/2,H/2,H*0.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+if($('letterbox').checked){const bh=Math.round(H*0.09);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh)}
+if(s.caption){const fs=Math.round(H*0.042);ctx.font=`600 ${fs}px system-ui`;ctx.textAlign='center';const tw=ctx.measureText(s.caption).width,pad=fs*0.9,bh2=fs*1.9,bx=(W-tw)/2-pad,by=H*0.90-bh2/2;
+ctx.fillStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.roundRect(bx,by,tw+pad*2,bh2,bh2/2);ctx.fill();
+ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.fillText(s.caption,W/2,H*0.90+fs*0.36);ctx.shadowBlur=0}
 $('prog').value=Math.round((elapsed+t*s.dur)/total*100);
 if(t>=1)break;await new Promise(r=>requestAnimationFrame(r))}elapsed+=s.dur}
 rec.stop();await done;$('prog').style.display='none';
