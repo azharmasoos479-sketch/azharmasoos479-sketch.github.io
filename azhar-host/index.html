@@ -1,235 +1,622 @@
 <!DOCTYPE html>
 <html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Azhar Host — فری ہوسٹنگ و ڈومین پینل</title>
-<meta name="description" content="Free hosting control panel: websites, domain search, DNS lookup, file manager — by Azhar Technologies">
+<title>Azhar Host — فری ہوسٹنگ پینل</title>
+<meta name="description" content="Azhar Host: free hosting control panel — websites, domains, DNS, SSL, file manager. By Azhar Technologies.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#0b1220;color:#e8eefc}
-a{color:#7dd3fc}button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:600}
-button.ghost{background:#1e293b}button.danger{background:#b91c1c}button:disabled{opacity:.5}
-input,select,textarea{background:#0f172a;color:#e8eefc;border:1px solid #334155;border-radius:10px;padding:10px;width:100%}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#0f172a;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:5}
-.logo{font-size:22px;font-weight:800}.logo span{color:#38bdf8}
-.wrap{display:flex;min-height:calc(100vh - 60px)}
-nav{width:210px;background:#0f172a;padding:16px 10px;border-inline-end:1px solid #1e293b}
-nav button{display:block;width:100%;text-align:start;background:transparent;color:#cbd5e1;margin:4px 0}
-nav button.on{background:#2563eb;color:#fff}
-main{flex:1;padding:20px;max-width:1100px}
-.card{background:#111c33;border:1px solid #1e293b;border-radius:16px;padding:18px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:0}
-.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;background:#14532d}
-.badge.no{background:#7f1d1d}.badge.wait{background:#713f12}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #1e293b;text-align:start;word-break:break-all}
-iframe{width:100%;height:420px;background:#fff;border:0;border-radius:12px}
-textarea.code{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;min-height:300px}
-small{color:#94a3b8}.hide{display:none}
-@media(max-width:700px){nav{width:64px}nav button{font-size:0}nav button::first-letter{font-size:18px}main{padding:12px}}
+:root{--p:#673de6;--pd:#5025d1;--ink:#1d1e20;--mut:#727586;--bg:#f4f5fb;--card:#fff;--line:#e2e4f0;--ok:#008361;--okbg:#e0f5ee;--no:#c81e1e;--nobg:#fde8e8;--wait:#92600a;--waitbg:#fdf3d7;--r:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:var(--p);color:#fff;font-weight:600;font-size:14px;font-family:inherit;transition:.15s}
+button:hover{background:var(--pd)}button:disabled{opacity:.55;cursor:wait}
+button.ghost{background:#fff;color:var(--p);border:1.5px solid #c9bdf5}button.ghost:hover{background:#f1edfd}
+button.soft{background:#ece9fb;color:var(--pd)}button.soft:hover{background:#ddd3f9}
+button.danger{background:#fff;color:var(--no);border:1.5px solid #f3c2c2}button.danger:hover{background:var(--nobg)}
+button.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+input,select,textarea{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;width:100%;font-family:inherit;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid #b7a6f5;border-color:var(--p)}
+label{font-size:13px;color:var(--mut);display:block;margin:0 0 5px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}small{color:var(--mut)}
+/* layout */
+#side{position:fixed;inset-block:0;inset-inline-start:0;width:236px;background:#fff;border-inline-end:1px solid var(--line);padding:18px 14px;overflow-y:auto;z-index:20}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.5px;padding:2px 8px 14px}.logo span{color:var(--p)}
+.logo small{display:block;font-size:11px;color:var(--mut);font-weight:500;letter-spacing:0}
+#side nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:start;background:transparent;color:#3b3d4a;padding:11px 12px;margin:2px 0;border-radius:10px;font-weight:550}
+#side nav button:hover{background:#f1edfd;color:var(--pd)}
+#side nav button.on{background:var(--p);color:#fff}
+#side nav .ic{font-size:18px;width:24px;text-align:center;flex:0}
+.sidefoot{margin-top:18px;background:linear-gradient(135deg,#673de6,#8b5cf6);color:#fff;border-radius:var(--r);padding:14px;font-size:13px}
+.sidefoot b{font-size:15px}
+#main{margin-inline-start:236px;min-height:100vh}
+#top{position:sticky;top:0;z-index:15;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:11px 22px}
+#top .search{flex:1;max-width:460px;position:relative}
+#top .search input{padding-inline-start:38px;background:var(--bg)}
+#top .search span{position:absolute;inset-inline-start:12px;top:11px;color:var(--mut)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0}
+#content{padding:24px;max-width:1180px;margin:0 auto}
+section.page{display:none}section.page.on{display:block;animation:fade .18s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0;box-shadow:0 1px 3px rgba(29,30,60,.04)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.grid .card{margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1;min-width:180px}.row>button{flex:0}
+.stat .n{font-size:30px;font-weight:800}.stat .t{color:var(--mut);font-size:13px}
+.stat .ic{font-size:22px}
+.hero{background:linear-gradient(120deg,#2f1c6a,#673de6 60%,#8b5cf6);color:#fff;border-radius:18px;padding:28px;margin:14px 0}
+.hero h1{color:#fff}.hero p{color:#e6e0ff;max-width:640px}
+.hero .row{margin-top:16px}.hero input{border:0}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--okbg);color:var(--ok)}
+.badge.no{background:var(--nobg);color:var(--no)}.badge.wait{background:var(--waitbg);color:var(--wait)}
+.badge.info{background:#ece9fb;color:var(--pd)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;word-break:break-all;vertical-align:middle}
+th{color:var(--mut);font-size:13px;font-weight:600}
+.tblwrap{overflow-x:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:13.5px;font-weight:600;color:#3b3d4a}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.site .thumb{height:104px;border-radius:10px;background:linear-gradient(135deg,#673de6,#38bdf8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;margin-bottom:12px}
+.site h3{direction:ltr;text-align:start}
+.steps{counter-reset:st;padding:0;list-style:none}
+.steps li{counter-increment:st;position:relative;padding:10px 0 10px;padding-inline-start:46px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(st);position:absolute;inset-inline-start:0;top:8px;width:32px;height:32px;border-radius:50%;background:#ece9fb;color:var(--pd);font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps li.done::before{background:var(--ok);color:#fff;content:"✓"}
+code,.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;background:#f1f2f9;padding:2px 7px;border-radius:6px;font-size:13px}
+textarea.code{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;min-height:340px;font-size:13.5px;line-height:1.6;background:#16162b;color:#e8e8f5;border-color:#16162b}
+iframe#prev{width:100%;height:460px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.filelist{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto}
+.filelist button{background:#fff;color:var(--ink);border:1px solid var(--line);text-align:start;padding:8px 11px;font-family:ui-monospace,Consolas,monospace;font-size:13px;direction:ltr}
+.filelist button.on{background:#ece9fb;border-color:var(--p);color:var(--pd);font-weight:700}
+.edgrid{display:grid;grid-template-columns:220px 1fr;gap:14px}
+#toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:#1d1e20;color:#fff;padding:12px 22px;border-radius:12px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+html[dir=ltr] #toast{transform:translateX(-50%)}
+#modal{position:fixed;inset:0;background:rgba(20,16,50,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal .box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.empty{text-align:center;padding:34px 16px;color:var(--mut)}
+.empty .big{font-size:44px}
+ul.tick{padding-inline-start:20px;margin:8px 0}ul.tick li{margin:4px 0}
+.price{font-size:32px;font-weight:800}.price small{font-size:14px}
+.plan.pop{border:2px solid var(--p);position:relative}
+.plan.pop::after{content:"مقبول ترین";position:absolute;top:-13px;inset-inline-start:18px;background:var(--p);color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px}
+html[lang=en] .plan.pop::after{content:"Most popular"}
+@media(max-width:820px){
+ #side{inset-block:auto 0;inset-inline:0;width:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-inline-end:0;border-top:1px solid var(--line);overflow:visible}
+ .logo,.sidefoot{display:none}
+ #side nav{display:flex;overflow-x:auto;gap:2px}
+ #side nav button{flex:1 0 auto;flex-direction:column;gap:2px;padding:7px 8px;font-size:11px;min-width:62px;text-align:center}
+ #side nav .ic{font-size:20px;width:auto}
+ #main{margin-inline-start:0;padding-bottom:86px}
+ #content{padding:16px 14px}
+ #top{padding:10px 14px}.hero{padding:20px}
+ h1{font-size:22px}.edgrid{grid-template-columns:1fr}
+ .filelist{flex-direction:row;flex-wrap:wrap;max-height:none}
+}
 </style></head><body>
-<header><div class="logo">Azhar <span>Host</span></div>
-<div class="row" style="flex:0"><button class="ghost" onclick="toggleLang()">English / اردو</button></div></header>
-<div class="wrap">
-<nav id="nav">
-<button data-t="dash" class="on">🏠 ڈیش بورڈ</button>
-<button data-t="sites">🌐 ویب سائٹس</button>
-<button data-t="domains">🔎 ڈومین تلاش</button>
-<button data-t="gen">✨ خوبصورت نام</button>
-<button data-t="dns">🧭 DNS / SSL</button>
-<button data-t="free">🎁 فری ڈومین</button>
-<button data-t="plans">💎 پلانز</button>
-<button data-t="guide">🚀 ڈپلائے گائیڈ</button>
-</nav>
-<main>
-<section id="tab-dash">
-<h1>فری ہوسٹنگ پینل</h1>
-<p>ویب سائٹ بنائیں، فائلیں لگائیں، ڈومین چیک کریں اور GitHub Pages پر بالکل فری لائیو کریں — کوئی ماہانہ فیس نہیں، مدت کی کوئی حد نہیں جب تک GitHub Pages فری ہے۔</p>
-<div class="grid" id="stats"></div>
-<div class="card"><h3>فوری شروعات</h3><div class="row">
-<input id="quickName" placeholder="ویب سائٹ کا نام، مثلاً my-shop">
-<button onclick="createSite(quickName.value)">ویب سائٹ بنائیں</button></div>
-<small id="quickSub"></small></div>
+
+<aside id="side">
+ <div class="logo">Azhar <span>Host</span><small data-ur="فری ہوسٹنگ پینل — اظہر ٹیکنالوجیز" data-en="Free hosting panel — Azhar Technologies">فری ہوسٹنگ پینل — اظہر ٹیکنالوجیز</small></div>
+ <nav id="nav">
+  <button data-t="home" class="on"><span class="ic">🏠</span><span data-ur="ہوم" data-en="Home">ہوم</span></button>
+  <button data-t="sites"><span class="ic">🌐</span><span data-ur="ویب سائٹس" data-en="Websites">ویب سائٹس</span></button>
+  <button data-t="domains"><span class="ic">🔎</span><span data-ur="ڈومینز" data-en="Domains">ڈومینز</span></button>
+  <button data-t="gen"><span class="ic">✨</span><span data-ur="نام بنائیں" data-en="Name generator">نام بنائیں</span></button>
+  <button data-t="dns"><span class="ic">🧭</span><span data-ur="DNS / SSL" data-en="DNS / SSL">DNS / SSL</span></button>
+  <button data-t="free"><span class="ic">🎁</span><span data-ur="فری ڈومین" data-en="Free domain">فری ڈومین</span></button>
+  <button data-t="plans"><span class="ic">💎</span><span data-ur="پلانز" data-en="Plans">پلانز</span></button>
+  <button data-t="guide"><span class="ic">🚀</span><span data-ur="لائیو کریں" data-en="Go live">لائیو کریں</span></button>
+ </nav>
+ <div class="sidefoot"><b data-ur="بالکل فری ہوسٹنگ" data-en="Completely free hosting">بالکل فری ہوسٹنگ</b><br>
+ <span data-ur="کوئی ماہانہ فیس نہیں۔ GitHub Pages پر لائیو کریں، فری SSL سمیت۔" data-en="No monthly fee. Go live on GitHub Pages with free SSL.">کوئی ماہانہ فیس نہیں۔ GitHub Pages پر لائیو کریں، فری SSL سمیت۔</span></div>
+</aside>
+
+<div id="main">
+<header id="top">
+ <div class="search"><span>🔍</span><input id="topSearch" data-ur-ph="ڈومین تلاش کریں، مثلاً azhartech" data-en-ph="Search a domain, e.g. azhartech" placeholder="ڈومین تلاش کریں، مثلاً azhartech" dir="ltr"></div>
+ <button class="ghost sm" onclick="toggleLang()" id="langBtn">English</button>
+ <div class="avatar" title="Azhar Technologies">A</div>
+</header>
+
+<div id="content">
+
+<!-- HOME -->
+<section class="page on" id="tab-home">
+ <div class="hero">
+  <h1 data-ur="اپنی ویب سائٹ بالکل فری لائیو کریں" data-en="Put your website live — completely free">اپنی ویب سائٹ بالکل فری لائیو کریں</h1>
+  <p data-ur="ویب سائٹ بنائیں، فائلیں لگائیں، ڈومین چیک کریں اور GitHub Pages پر لائیو کریں۔ کوئی ماہانہ فیس نہیں، مدت کی کوئی حد نہیں جب تک GitHub Pages فری ہے۔" data-en="Build a site, add files, check a domain and go live on GitHub Pages. No monthly fee, no expiry while GitHub Pages stays free.">ویب سائٹ بنائیں، فائلیں لگائیں، ڈومین چیک کریں اور GitHub Pages پر لائیو کریں۔ کوئی ماہانہ فیس نہیں، مدت کی کوئی حد نہیں جب تک GitHub Pages فری ہے۔</p>
+  <div class="row">
+   <div class="grow"><input id="quickName" data-ur-ph="ویب سائٹ کا نام، مثلاً my-shop" data-en-ph="Website name, e.g. my-shop" placeholder="ویب سائٹ کا نام، مثلاً my-shop" dir="ltr"></div>
+   <button onclick="createSite(quickName.value,true)" data-ur="ویب سائٹ بنائیں" data-en="Create website">ویب سائٹ بنائیں</button>
+  </div>
+  <small id="quickSub" style="color:#d9d0ff"></small>
+ </div>
+ <div class="grid" id="stats"></div>
+ <div class="card">
+  <h2 data-ur="ڈومین تلاش کریں" data-en="Find your domain">ڈومین تلاش کریں</h2>
+  <div class="row">
+   <div class="grow"><input id="homeDom" data-ur-ph="نام لکھیں، مثلاً azhartech" data-en-ph="Type a name, e.g. azhartech" placeholder="نام لکھیں، مثلاً azhartech" dir="ltr"></div>
+   <button onclick="goDomainSearch(homeDom.value)" data-ur="تلاش کریں" data-en="Search">تلاش کریں</button>
+  </div>
+  <small data-ur=".com، .pk، .online سمیت 10 اقسام اصل میں چیک ہوں گی کہ نام خالی ہے یا لیا جا چکا ہے۔" data-en="10 extensions including .com, .pk, .online checked live for availability.">.com، .pk، .online سمیت 10 اقسام اصل میں چیک ہوں گی کہ نام خالی ہے یا لیا جا چکا ہے۔</small>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><h2 data-ur="میری ویب سائٹس" data-en="My websites">میری ویب سائٹس</h2>
+  <button class="soft sm" onclick="showTab('sites')" data-ur="سب دیکھیں" data-en="View all">سب دیکھیں</button></div>
+  <div id="homeSites"></div>
+ </div>
 </section>
 
-<section id="tab-sites" class="hide"><h1>میری ویب سائٹس</h1><div id="siteList" class="grid"></div>
-<div id="editor" class="card hide"><h3 id="edTitle"></h3>
-<div class="row"><select id="fileSel" onchange="openFile()"></select>
-<button class="ghost" onclick="newFile()">+ فائل</button>
-<button class="danger" onclick="delFile()">حذف</button></div>
-<p></p><textarea id="code" class="code" spellcheck="false"></textarea>
-<div class="row" style="margin-top:10px">
-<button onclick="saveFile()">محفوظ کریں</button>
-<button class="ghost" onclick="preview()">پریویو</button>
-<button class="ghost" onclick="downloadZip()">ZIP ڈاؤن لوڈ</button>
-<label style="flex:0"><button class="ghost" onclick="up.click()">HTML/ZIP اپ لوڈ</button></label>
-<input type="file" id="up" accept=".html,.htm,.zip,.css,.js,.txt" class="hide" onchange="uploadFile(this)">
-</div><p></p><iframe id="prev" class="hide"></iframe></div></section>
+<!-- SITES -->
+<section class="page" id="tab-sites">
+ <h1 data-ur="ویب سائٹس" data-en="Websites">ویب سائٹس</h1>
+ <p class="mut" data-ur="ہر ویب سائٹ الگ بنائیں، فائلیں لگائیں، پریویو دیکھیں، پھر ZIP لے کر فری لائیو کریں۔" data-en="Create each site, add files, preview, then download the ZIP and go live free.">ہر ویب سائٹ الگ بنائیں، فائلیں لگائیں، پریویو دیکھیں، پھر ZIP لے کر فری لائیو کریں۔</p>
+ <div class="card"><div class="row">
+  <div class="grow"><label data-ur="نئی ویب سائٹ کا نام" data-en="New website name">نئی ویب سائٹ کا نام</label>
+  <input id="newSiteName" placeholder="my-shop" dir="ltr"></div>
+  <button onclick="createSite(newSiteName.value)" data-ur="+ ویب سائٹ بنائیں" data-en="+ Create website">+ ویب سائٹ بنائیں</button>
+ </div></div>
+ <div class="row" style="margin:12px 0"><div class="grow"><input id="siteSearch" data-ur-ph="ویب سائٹ تلاش کریں…" data-en-ph="Search websites…" placeholder="ویب سائٹ تلاش کریں…" oninput="render()"></div></div>
+ <div id="siteList" class="grid"></div>
 
-<section id="tab-domains" class="hide"><h1>ڈومین تلاش — اصل availability</h1>
-<div class="card"><div class="row"><input id="domQ" placeholder="نام لکھیں، مثلاً azhartech" dir="ltr">
-<button onclick="searchDomains()">تلاش کریں</button></div>
-<small>.com/.net اصل RDAP سے، باقی RDAP/DNS سے چیک ہوتے ہیں۔ .pk کا سرکاری RDAP نہیں، اس لیے DNS سے اندازہ لگتا ہے — حتمی تصدیق PKNIC سے ہوگی۔</small>
-<div id="domRes"></div></div></section>
+ <div id="editor" class="card" style="display:none">
+  <div class="row" style="justify-content:space-between">
+   <h2 id="edTitle" dir="ltr"></h2><span class="badge info" id="saveState"></span>
+  </div>
+  <div class="edgrid">
+   <div>
+    <label data-ur="فائلیں" data-en="Files">فائلیں</label>
+    <div class="filelist" id="fileList"></div>
+    <div class="row" style="margin-top:10px">
+     <button class="soft sm" onclick="newFile()" data-ur="+ فائل" data-en="+ File">+ فائل</button>
+     <button class="ghost sm" onclick="renameFile()" data-ur="نام بدلیں" data-en="Rename">نام بدلیں</button>
+     <button class="danger sm" onclick="delFile()" data-ur="حذف" data-en="Delete">حذف</button>
+    </div>
+   </div>
+   <div>
+    <label id="curFileLbl" dir="ltr"></label>
+    <textarea id="code" class="code" spellcheck="false" oninput="codeChanged()"></textarea>
+   </div>
+  </div>
+  <div class="row" style="margin-top:14px">
+   <button onclick="preview()" data-ur="👁 پریویو دیکھیں" data-en="👁 Preview">👁 پریویو دیکھیں</button>
+   <button class="soft" onclick="downloadZip(cur)" data-ur="⬇ ZIP ڈاؤن لوڈ" data-en="⬇ Download ZIP">⬇ ZIP ڈاؤن لوڈ</button>
+   <button class="ghost" onclick="document.getElementById('up').click()" data-ur="⬆ فائلیں اپ لوڈ" data-en="⬆ Upload files">⬆ فائلیں اپ لوڈ</button>
+   <input type="file" id="up" multiple accept=".html,.htm,.zip,.css,.js,.txt,.json,.md,.png,.jpg,.jpeg,.gif,.svg,.webp,.ico" style="display:none" onchange="uploadFiles(this)">
+   <button class="ghost" onclick="showTab('guide')" data-ur="🚀 لائیو کرنے کا طریقہ" data-en="🚀 How to go live">🚀 لائیو کرنے کا طریقہ</button>
+  </div>
+  <p></p><iframe id="prev" title="preview" style="display:none"></iframe>
+ </div>
+</section>
 
-<section id="tab-gen" class="hide"><h1>خوبصورت ڈومین نام بنائیں</h1>
-<div class="card"><div class="row"><input id="genQ" placeholder="کاروبار/موضوع، مثلاً madrasa, shop, travel" dir="ltr">
-<button onclick="genNames()">نام بنائیں + چیک کریں</button></div>
-<small>ہر نام کی اصل availability چیک ہوگی۔ پسندیدہ نام ⭐ سے محفوظ کریں۔</small>
-<div id="genRes"></div><h3>محفوظ نام</h3><div id="favList"></div></div></section>
+<!-- DOMAINS -->
+<section class="page" id="tab-domains">
+ <h1 data-ur="ڈومین تلاش" data-en="Domain search">ڈومین تلاش</h1>
+ <p class="mut" data-ur="نام لکھیں، اصل میں چیک ہوگا کہ خالی ہے یا لیا جا چکا ہے۔ .com/.net سرکاری RDAP سے، باقی RDAP/DNS سے۔ .pk کا سرکاری RDAP نہیں، اس لیے DNS سے اندازہ لگتا ہے — حتمی تصدیق PKNIC سے ہوگی۔" data-en="Type a name and it is checked live. .com/.net via official RDAP, others via RDAP/DNS. .pk has no public RDAP, so DNS gives an indication — final confirmation is at PKNIC.">نام لکھیں، اصل میں چیک ہوگا کہ خالی ہے یا لیا جا چکا ہے۔ .com/.net سرکاری RDAP سے، باقی RDAP/DNS سے۔ .pk کا سرکاری RDAP نہیں، اس لیے DNS سے اندازہ لگتا ہے — حتمی تصدیق PKNIC سے ہوگی۔</p>
+ <div class="card">
+  <div class="row">
+   <div class="grow"><input id="domQ" placeholder="azhartech" dir="ltr"></div>
+   <button onclick="searchDomains()" data-ur="تلاش کریں" data-en="Search">تلاش کریں</button>
+  </div>
+  <div class="chips" id="tldChips"></div>
+  <div id="domRes"></div>
+ </div>
+ <div class="card">
+  <h2 data-ur="محفوظ نام" data-en="Saved names">محفوظ نام</h2>
+  <div id="favList"></div>
+ </div>
+</section>
 
-<section id="tab-dns" class="hide"><h1>DNS اور SSL چیک</h1>
-<div class="card"><div class="row"><input id="dnsQ" placeholder="example.com" dir="ltr">
-<select id="dnsT" style="flex:0"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option></select>
-<button onclick="dnsLookup()">DNS دیکھیں</button>
-<button class="ghost" onclick="sslCheck()">SSL/HTTPS چیک</button></div>
-<div id="dnsRes"></div></div></section>
+<!-- GENERATOR -->
+<section class="page" id="tab-gen">
+ <h1 data-ur="خوبصورت ڈومین نام بنائیں" data-en="Beautiful domain name generator">خوبصورت ڈومین نام بنائیں</h1>
+ <p class="mut" data-ur="کاروبار یا موضوع لکھیں، 24 خوبصورت نام بنیں گے اور ہر نام اصل میں چیک ہوگا۔" data-en="Type your business or topic; 24 beautiful names are generated and each is checked live.">کاروبار یا موضوع لکھیں، 24 خوبصورت نام بنیں گے اور ہر نام اصل میں چیک ہوگا۔</p>
+ <div class="card">
+  <div class="chips" id="catChips"></div>
+  <div class="row">
+   <div class="grow"><input id="genQ" data-ur-ph="مثلاً madrasa, shop, travel, pharmacy" data-en-ph="e.g. madrasa, shop, travel, pharmacy" placeholder="مثلاً madrasa, shop, travel, pharmacy" dir="ltr"></div>
+   <button onclick="genNames()" data-ur="نام بنائیں + چیک کریں" data-en="Generate + check">نام بنائیں + چیک کریں</button>
+  </div>
+  <label style="margin-top:12px"><input type="checkbox" id="onlyFree" style="width:auto" onchange="filterGen()"> <span data-ur="صرف دستیاب نام دکھائیں" data-en="Show available only">صرف دستیاب نام دکھائیں</span></label>
+  <div id="genRes"></div>
+ </div>
+</section>
 
-<section id="tab-free" class="hide"><h1>بالکل فری ڈومین کے اصل راستے</h1>
-<div class="card"><p><b>صاف بات:</b> .com اور .pk اصل ڈومین دنیا بھر میں registrar سے پیسوں سے رجسٹر ہوتے ہیں — قانونی طور پر مفت نہیں ملتے، اور یہ پینل جعلی «رجسٹر ہو گیا» نہیں دکھاتا۔ البتہ یہ فری راستے اصل ہیں:</p>
-<table>
-<tr><th>سروس</th><th>ملتا کیا ہے</th><th>طریقہ</th></tr>
-<tr><td><a href="https://pages.github.com" target="_blank">GitHub Pages</a></td><td dir="ltr">yourname.github.io/site</td><td>repo بنائیں → Settings → Pages → لائیو، فری SSL سمیت</td></tr>
-<tr><td><a href="https://is-a.dev" target="_blank">is-a.dev</a></td><td dir="ltr">yourname.is-a.dev</td><td>GitHub پر pull request — مثال: <span dir="ltr">masoodazhar.is-a.dev</span> پہلے سے چل رہا ہے</td></tr>
-<tr><td><a href="https://js.org" target="_blank">js.org</a></td><td dir="ltr">yourname.js.org</td><td>JavaScript پراجیکٹ کے لیے GitHub PR</td></tr>
-<tr><td><a href="https://nic.eu.org" target="_blank">eu.org</a></td><td dir="ltr">yourname.eu.org</td><td>فارم بھریں، منظوری میں وقت لگتا ہے</td></tr>
-</table>
-<p>اپنا خریدا ہوا .com/.pk بعد میں GitHub Pages سے جوڑا جا سکتا ہے (Settings → Pages → Custom domain) — ہوسٹنگ پھر بھی فری رہے گی۔</p></div></section>
+<!-- DNS / SSL -->
+<section class="page" id="tab-dns">
+ <h1>DNS / SSL</h1>
+ <p class="mut" data-ur="کسی بھی ڈومین کے اصل DNS ریکارڈ دیکھیں اور HTTPS چل رہا ہے یا نہیں، یہ بھی چیک کریں۔" data-en="See real DNS records for any domain and check whether HTTPS is working.">کسی بھی ڈومین کے اصل DNS ریکارڈ دیکھیں اور HTTPS چل رہا ہے یا نہیں، یہ بھی چیک کریں۔</p>
+ <div class="card">
+  <div class="row">
+   <div class="grow"><label data-ur="ڈومین" data-en="Domain">ڈومین</label><input id="dnsQ" placeholder="example.com" dir="ltr"></div>
+   <div style="flex:0"><label data-ur="ریکارڈ" data-en="Record">ریکارڈ</label>
+   <select id="dnsT"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option><option>SOA</option></select></div>
+   <button onclick="dnsLookup()" data-ur="DNS دیکھیں" data-en="Lookup DNS">DNS دیکھیں</button>
+   <button class="soft" onclick="sslCheck()" data-ur="🔒 SSL چیک" data-en="🔒 Check SSL">🔒 SSL چیک</button>
+  </div>
+  <div id="dnsRes" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <h2 data-ur="اپنا ڈومین GitHub Pages سے جوڑنے کے ریکارڈ" data-en="Records to connect your domain to GitHub Pages">اپنا ڈومین GitHub Pages سے جوڑنے کے ریکارڈ</h2>
+  <p class="mut" data-ur="خریدا ہوا .com/.pk جوڑنا ہو تو registrar میں یہ ریکارڈ لگائیں، پھر GitHub repo → Settings → Pages → Custom domain میں ڈومین لکھیں۔ SSL فری خود لگ جاتا ہے۔" data-en="To connect a purchased .com/.pk, add these records at your registrar, then set the domain in repo → Settings → Pages → Custom domain. Free SSL is automatic.">خریدا ہوا .com/.pk جوڑنا ہو تو registrar میں یہ ریکارڈ لگائیں، پھر GitHub repo → Settings → Pages → Custom domain میں ڈومین لکھیں۔ SSL فری خود لگ جاتا ہے۔</p>
+  <div class="tblwrap"><table>
+   <tr><th data-ur="قسم" data-en="Type">قسم</th><th data-ur="نام" data-en="Name">نام</th><th data-ur="قدر" data-en="Value">قدر</th><th></th></tr>
+   <tr><td>A</td><td class="mono">@</td><td class="mono">185.199.108.153</td><td><button class="ghost sm" onclick="copyTxt('185.199.108.153')">Copy</button></td></tr>
+   <tr><td>A</td><td class="mono">@</td><td class="mono">185.199.109.153</td><td><button class="ghost sm" onclick="copyTxt('185.199.109.153')">Copy</button></td></tr>
+   <tr><td>A</td><td class="mono">@</td><td class="mono">185.199.110.153</td><td><button class="ghost sm" onclick="copyTxt('185.199.110.153')">Copy</button></td></tr>
+   <tr><td>A</td><td class="mono">@</td><td class="mono">185.199.111.153</td><td><button class="ghost sm" onclick="copyTxt('185.199.111.153')">Copy</button></td></tr>
+   <tr><td>CNAME</td><td class="mono">www</td><td class="mono">yourname.github.io</td><td><button class="ghost sm" onclick="copyTxt('yourname.github.io')">Copy</button></td></tr>
+  </table></div>
+ </div>
+</section>
 
-<section id="tab-plans" class="hide"><h1>ہوسٹنگ پلانز — اصل موازنہ</h1>
-<p>Hostinger جیسے درجے نیچے ہیں، مگر صاف بات: <b>ہمارا فری راستہ GitHub Pages ہے</b> — جعلی «unlimited premium مل گیا» نہیں دکھایا جاتا۔</p>
-<div class="grid">
-<div class="card"><h3>Single (فری)</h3><h2>Rs 0</h2><ul><li>1 ویب سائٹ</li><li>Space: 1 GB فی سائٹ</li><li>Bandwidth: 100 GB/ماہ (soft)</li><li>فری SSL ✓</li><li>Subdomain: github.io</li><li>Email/Database: نہیں (static)</li></ul></div>
-<div class="card"><h3>Premium (فری)</h3><h2>Rs 0</h2><ul><li>کئی ویب سائٹس (ہر repo الگ سائٹ)</li><li>Space: ہر سائٹ 1 GB</li><li>Bandwidth: 100 GB/ماہ فی سائٹ (soft)</li><li>فری SSL ✓</li><li>اپنا domain جوڑنا ✓</li><li>Email/Database: نہیں (static)</li></ul></div>
-<div class="card"><h3>Business (فری + بیرونی)</h3><h2>Rs 0</h2><ul><li>Premium سب کچھ</li><li>بڑی فائلیں/ویڈیو: Google Drive / YouTube سے embed</li><li>Database: Firebase/Supabase فری درجہ الگ سے</li><li>Email: Zoho Mail فری درجہ الگ سے</li><li>SSL ✓، CDN GitHub کا</li></ul></div>
-<div class="card"><h3>Cloud (اصل paid)</h3><h2>paid</h2><ul><li>PHP/MySQL، سرور کوڈ، بڑی space چاہیے تو اصل cloud hosting پیسوں سے ہوتی ہے</li><li>یہ پینل اس کا جعلی دعویٰ نہیں کرتا</li></ul></div>
-</div>
-<div class="card"><h3>GitHub Pages کی اصل حدود (سرکاری دستاویز)</h3>
-<table><tr><th>چیز</th><th>حد</th></tr>
-<tr><td>شائع سائٹ کا سائز</td><td>زیادہ سے زیادہ 1 GB</td></tr>
-<tr><td>Bandwidth</td><td>100 GB/ماہ (soft حد)</td></tr>
-<tr><td>Builds</td><td>10 فی گھنٹہ (soft)</td></tr>
-<tr><td>Deploy وقت</td><td>10 منٹ timeout</td></tr></table>
-<p><small>ماخذ: docs.github.com — GitHub Pages limits</small></p>
-<h3>زیادہ سے زیادہ space حاصل کرنے کا طریقہ</h3><ul>
-<li>ہر نئی سائٹ الگ repo = الگ 1 GB؛ کئی سائٹس سے مجموعی space بڑھتی ہے</li>
-<li>تصاویر WebP/compress کریں، ویڈیو YouTube/Drive پر رکھ کر embed کریں</li>
-<li>بڑی ڈاؤن لوڈ فائلیں GitHub Releases / Drive پر رکھیں، سائٹ ہلکی رہے گی</li>
-<li>فائلیں minify کریں، غیر ضروری فائلیں repo میں نہ رکھیں</li></ul></div></section>
-<section id="tab-guide" class="hide"><h1>فری ڈپلائے گائیڈ — GitHub Pages</h1>
-<div class="card"><ol>
-<li>اوپر «ویب سائٹس» میں سائٹ بنا کر فائلیں تیار کریں اور <b>ZIP ڈاؤن لوڈ</b> کریں۔</li>
-<li><a href="https://github.com/new" target="_blank">github.com/new</a> پر نیا public repository بنائیں (نام وہی رکھیں جو subdomain چاہیے)۔</li>
-<li>ZIP کھول کر فائلیں repo میں upload کریں (Add file → Upload files)۔</li>
-<li>Repo → Settings → Pages → Branch: <b>main</b> → Save۔</li>
-<li>ایک دو منٹ میں سائٹ لائیو: <span dir="ltr">https://yourname.github.io/repo-name/</span> — فری SSL خود لگ جاتا ہے۔</li>
-</ol><p>مدت: جب تک GitHub Pages فری ہے، کوئی ماہانہ/سالانہ فیس نہیں۔</p></div></section>
-</main></div>
+<!-- FREE DOMAIN -->
+<section class="page" id="tab-free">
+ <h1 data-ur="بالکل فری ڈومین کے اصل راستے" data-en="Real ways to get a free domain">بالکل فری ڈومین کے اصل راستے</h1>
+ <div class="card" style="border-inline-start:5px solid var(--wait)">
+  <p><b data-ur="صاف بات:" data-en="Plain truth:">صاف بات:</b>
+  <span data-ur=".com اور .pk اصل ڈومین دنیا بھر میں registrar سے پیسوں سے رجسٹر ہوتے ہیں — قانونی طور پر مفت نہیں ملتے، اور یہ پینل جعلی «رجسٹر ہو گیا» نہیں دکھاتا۔ البتہ نیچے والے فری راستے اصل ہیں اور ہزاروں لوگ استعمال کرتے ہیں۔" data-en=".com and .pk domains are registered for money at registrars worldwide — they cannot legally be free, and this panel never fakes a registration. The free routes below are real and widely used.">.com اور .pk اصل ڈومین دنیا بھر میں registrar سے پیسوں سے رجسٹر ہوتے ہیں — قانونی طور پر مفت نہیں ملتے، اور یہ پینل جعلی «رجسٹر ہو گیا» نہیں دکھاتا۔ البتہ نیچے والے فری راستے اصل ہیں اور ہزاروں لوگ استعمال کرتے ہیں۔</span></p>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>GitHub Pages</h3><p class="mono">yourname.github.io/site</p>
+   <p class="mut" data-ur="سب سے آسان اور تیز۔ فری SSL سمیت، مدت کی کوئی حد نہیں۔" data-en="Easiest and fastest. Free SSL included, no expiry.">سب سے آسان اور تیز۔ فری SSL سمیت، مدت کی کوئی حد نہیں۔</p>
+   <button class="soft sm" onclick="showTab('guide')" data-ur="طریقہ دیکھیں" data-en="See how">طریقہ دیکھیں</button></div>
+  <div class="card"><h3>is-a.dev</h3><p class="mono">yourname.is-a.dev</p>
+   <p class="mut" data-ur="GitHub پر pull request سے ملتا ہے۔ مثال: masoodazhar.is-a.dev پہلے سے چل رہا ہے۔" data-en="Granted via a GitHub pull request. Example: masoodazhar.is-a.dev already works.">GitHub پر pull request سے ملتا ہے۔ مثال: masoodazhar.is-a.dev پہلے سے چل رہا ہے۔</p>
+   <a href="https://is-a.dev" target="_blank" rel="noopener"><button class="soft sm">is-a.dev ↗</button></a></div>
+  <div class="card"><h3>js.org</h3><p class="mono">yourname.js.org</p>
+   <p class="mut" data-ur="JavaScript پراجیکٹ کے لیے GitHub PR سے فری سب ڈومین۔" data-en="Free subdomain via GitHub PR for JavaScript projects.">JavaScript پراجیکٹ کے لیے GitHub PR سے فری سب ڈومین۔</p>
+   <a href="https://js.org" target="_blank" rel="noopener"><button class="soft sm">js.org ↗</button></a></div>
+  <div class="card"><h3>eu.org</h3><p class="mono">yourname.eu.org</p>
+   <p class="mut" data-ur="فارم بھریں، منظوری میں کچھ وقت لگتا ہے، مگر بالکل فری ہے۔" data-en="Fill a form; approval takes time, but it is completely free.">فارم بھریں، منظوری میں کچھ وقت لگتا ہے، مگر بالکل فری ہے۔</p>
+   <a href="https://nic.eu.org" target="_blank" rel="noopener"><button class="soft sm">nic.eu.org ↗</button></a></div>
+ </div>
+ <div class="card"><p data-ur="اپنا خریدا ہوا .com/.pk بعد میں GitHub Pages سے جوڑا جا سکتا ہے — ہوسٹنگ پھر بھی فری رہے گی۔ ریکارڈ DNS والے صفحے پر دیے ہیں۔" data-en="A purchased .com/.pk can be connected to GitHub Pages later — hosting stays free. Records are on the DNS page.">اپنا خریدا ہوا .com/.pk بعد میں GitHub Pages سے جوڑا جا سکتا ہے — ہوسٹنگ پھر بھی فری رہے گی۔ ریکارڈ DNS والے صفحے پر دیے ہیں۔</p>
+ <button class="ghost sm" onclick="showTab('dns')" data-ur="DNS ریکارڈ دیکھیں" data-en="See DNS records">DNS ریکارڈ دیکھیں</button></div>
+</section>
+
+<!-- PLANS -->
+<section class="page" id="tab-plans">
+ <h1 data-ur="ہوسٹنگ پلانز" data-en="Hosting plans">ہوسٹنگ پلانز</h1>
+ <p class="mut" data-ur="Hostinger جیسے درجے نیچے ہیں، مگر صاف بات: ہمارا فری راستہ GitHub Pages ہے — جعلی «unlimited premium مل گیا» نہیں دکھایا جاتا۔" data-en="Hostinger-style tiers below, with one plain truth: our free route is GitHub Pages — no fake unlimited premium.">Hostinger جیسے درجے نیچے ہیں، مگر صاف بات: ہمارا فری راستہ GitHub Pages ہے — جعلی «unlimited premium مل گیا» نہیں دکھایا جاتا۔</p>
+ <div class="grid">
+  <div class="card plan"><h3>Single</h3><div class="price">Rs 0<small data-ur=" ہمیشہ فری" data-en=" forever free"> ہمیشہ فری</small></div>
+   <ul class="tick"><li data-ur="1 ویب سائٹ" data-en="1 website">1 ویب سائٹ</li><li data-ur="Space: 1 GB" data-en="Space: 1 GB">Space: 1 GB</li>
+   <li data-ur="Bandwidth: 100 GB/ماہ (soft)" data-en="Bandwidth: 100 GB/month (soft)">Bandwidth: 100 GB/ماہ (soft)</li>
+   <li data-ur="فری SSL ✓" data-en="Free SSL ✓">فری SSL ✓</li><li data-ur="Subdomain: github.io" data-en="Subdomain: github.io">Subdomain: github.io</li></ul>
+   <button class="soft" onclick="showTab('sites')" data-ur="شروع کریں" data-en="Start">شروع کریں</button></div>
+  <div class="card plan pop"><h3>Premium</h3><div class="price">Rs 0<small data-ur=" ہمیشہ فری" data-en=" forever free"> ہمیشہ فری</small></div>
+   <ul class="tick"><li data-ur="کئی ویب سائٹس (ہر repo الگ سائٹ)" data-en="Many websites (one repo each)">کئی ویب سائٹس (ہر repo الگ سائٹ)</li>
+   <li data-ur="Space: ہر سائٹ 1 GB" data-en="Space: 1 GB per site">Space: ہر سائٹ 1 GB</li>
+   <li data-ur="Bandwidth: 100 GB/ماہ فی سائٹ" data-en="Bandwidth: 100 GB/month per site">Bandwidth: 100 GB/ماہ فی سائٹ</li>
+   <li data-ur="فری SSL ✓" data-en="Free SSL ✓">فری SSL ✓</li>
+   <li data-ur="اپنا .com/.pk ڈومین جوڑنا ✓" data-en="Connect your own .com/.pk ✓">اپنا .com/.pk ڈومین جوڑنا ✓</li></ul>
+   <button onclick="showTab('sites')" data-ur="شروع کریں" data-en="Start">شروع کریں</button></div>
+  <div class="card plan"><h3>Business</h3><div class="price">Rs 0<small data-ur=" + فری بیرونی سروسز" data-en=" + free external services"> + فری بیرونی سروسز</small></div>
+   <ul class="tick"><li data-ur="Premium سب کچھ" data-en="Everything in Premium">Premium سب کچھ</li>
+   <li data-ur="ویڈیو/بڑی فائلیں: YouTube / Google Drive embed" data-en="Video/large files: YouTube / Drive embed">ویڈیو/بڑی فائلیں: YouTube / Google Drive embed</li>
+   <li data-ur="Database: Firebase / Supabase فری درجہ" data-en="Database: Firebase / Supabase free tier">Database: Firebase / Supabase فری درجہ</li>
+   <li data-ur="Email: Zoho Mail فری درجہ" data-en="Email: Zoho Mail free tier">Email: Zoho Mail فری درجہ</li>
+   <li data-ur="SSL ✓، تیز CDN ✓" data-en="SSL ✓, fast CDN ✓">SSL ✓، تیز CDN ✓</li></ul>
+   <button class="soft" onclick="showTab('guide')" data-ur="طریقہ دیکھیں" data-en="See how">طریقہ دیکھیں</button></div>
+  <div class="card plan"><h3>Cloud</h3><div class="price" data-ur="paid" data-en="paid">paid</div>
+   <ul class="tick"><li data-ur="PHP/MySQL اور سرور کوڈ چاہیے تو اصل cloud hosting پیسوں سے ہوتی ہے" data-en="PHP/MySQL and server code need real paid cloud hosting">PHP/MySQL اور سرور کوڈ چاہیے تو اصل cloud hosting پیسوں سے ہوتی ہے</li>
+   <li data-ur="یہ پینل اس کا جعلی دعویٰ نہیں کرتا" data-en="This panel does not fake it">یہ پینل اس کا جعلی دعویٰ نہیں کرتا</li></ul></div>
+ </div>
+ <div class="card">
+  <h2 data-ur="GitHub Pages کی اصل حدود (سرکاری دستاویز)" data-en="Real GitHub Pages limits (official docs)">GitHub Pages کی اصل حدود (سرکاری دستاویز)</h2>
+  <div class="tblwrap"><table>
+   <tr><th data-ur="چیز" data-en="Item">چیز</th><th data-ur="حد" data-en="Limit">حد</th></tr>
+   <tr><td data-ur="شائع سائٹ کا سائز" data-en="Published site size">شائع سائٹ کا سائز</td><td data-ur="زیادہ سے زیادہ 1 GB" data-en="Maximum 1 GB">زیادہ سے زیادہ 1 GB</td></tr>
+   <tr><td>Bandwidth</td><td data-ur="100 GB/ماہ (soft حد)" data-en="100 GB/month (soft)">100 GB/ماہ (soft حد)</td></tr>
+   <tr><td>Builds</td><td data-ur="10 فی گھنٹہ (soft)" data-en="10 per hour (soft)">10 فی گھنٹہ (soft)</td></tr>
+   <tr><td data-ur="Deploy وقت" data-en="Deploy time">Deploy وقت</td><td data-ur="10 منٹ timeout" data-en="10 minute timeout">10 منٹ timeout</td></tr>
+  </table></div>
+  <small data-ur="ماخذ: docs.github.com — GitHub Pages limits" data-en="Source: docs.github.com — GitHub Pages limits">ماخذ: docs.github.com — GitHub Pages limits</small>
+  <h3 style="margin-top:16px" data-ur="زیادہ سے زیادہ space حاصل کرنے کا طریقہ" data-en="How to get the most space">زیادہ سے زیادہ space حاصل کرنے کا طریقہ</h3>
+  <ul class="tick">
+   <li data-ur="ہر نئی سائٹ الگ repo = الگ 1 GB؛ کئی سائٹس سے مجموعی space بڑھتی ہے" data-en="Each site in its own repo = its own 1 GB; more sites, more total space">ہر نئی سائٹ الگ repo = الگ 1 GB؛ کئی سائٹس سے مجموعی space بڑھتی ہے</li>
+   <li data-ur="تصاویر compress/WebP کریں، ویڈیو YouTube/Drive پر رکھ کر embed کریں" data-en="Compress images to WebP; embed video from YouTube/Drive">تصاویر compress/WebP کریں، ویڈیو YouTube/Drive پر رکھ کر embed کریں</li>
+   <li data-ur="بڑی ڈاؤن لوڈ فائلیں GitHub Releases / Drive پر رکھیں، سائٹ ہلکی رہے گی" data-en="Put large downloads on GitHub Releases / Drive; keep the site light">بڑی ڈاؤن لوڈ فائلیں GitHub Releases / Drive پر رکھیں، سائٹ ہلکی رہے گی</li>
+  </ul>
+ </div>
+</section>
+
+<!-- GUIDE -->
+<section class="page" id="tab-guide">
+ <h1 data-ur="ویب سائٹ فری لائیو کریں" data-en="Put your website live for free">ویب سائٹ فری لائیو کریں</h1>
+ <p class="mut" data-ur="پانچ آسان قدم، پانچ منٹ سے بھی کم۔ ہر قدم مکمل کر کے نشان لگائیں۔" data-en="Five easy steps, under five minutes. Tick each step as you finish it.">پانچ آسان قدم، پانچ منٹ سے بھی کم۔ ہر قدم مکمل کر کے نشان لگائیں۔</p>
+ <div class="card">
+  <ol class="steps" id="guideSteps">
+   <li><b data-ur="ویب سائٹ تیار کریں" data-en="Prepare your site">ویب سائٹ تیار کریں</b> —
+    <span data-ur="«ویب سائٹس» میں سائٹ بنا کر فائلیں لگائیں اور ZIP ڈاؤن لوڈ کریں۔" data-en="Create the site under Websites, add files and download the ZIP.">«ویب سائٹس» میں سائٹ بنا کر فائلیں لگائیں اور ZIP ڈاؤن لوڈ کریں۔</span>
+    <br><button class="soft sm" onclick="showTab('sites')" data-ur="ویب سائٹس کھولیں" data-en="Open Websites">ویب سائٹس کھولیں</button></li>
+   <li><b data-ur="GitHub پر نیا repository بنائیں" data-en="Create a GitHub repository">GitHub پر نیا repository بنائیں</b> —
+    <span data-ur="نام وہی رکھیں جو ایڈریس میں چاہیے، اور Public رکھیں۔" data-en="Use the name you want in the address, and keep it Public.">نام وہی رکھیں جو ایڈریس میں چاہیے، اور Public رکھیں۔</span>
+    <br><a href="https://github.com/new" target="_blank" rel="noopener"><button class="soft sm">github.com/new ↗</button></a></li>
+   <li><b data-ur="فائلیں upload کریں" data-en="Upload the files">فائلیں upload کریں</b> —
+    <span data-ur="ZIP کھول کر اندر کی فائلیں repo میں Add file → Upload files سے ڈالیں۔ index.html سب سے اوپر والی جگہ پر ہو۔" data-en="Unzip and upload the files via Add file → Upload files. index.html must be at the top level.">ZIP کھول کر اندر کی فائلیں repo میں Add file → Upload files سے ڈالیں۔ index.html سب سے اوپر والی جگہ پر ہو۔</span></li>
+   <li><b data-ur="Pages آن کریں" data-en="Turn on Pages">Pages آن کریں</b> —
+    <span data-ur="Repo → Settings → Pages → Branch: main → Save۔" data-en="Repo → Settings → Pages → Branch: main → Save.">Repo → Settings → Pages → Branch: main → Save۔</span></li>
+   <li><b data-ur="سائٹ لائیو!" data-en="Site is live!">سائٹ لائیو!</b> —
+    <span data-ur="ایک دو منٹ میں ایڈریس کھلے گا، فری SSL خود لگ جاتا ہے:" data-en="In a minute or two the address opens, with free SSL automatic:">ایک دو منٹ میں ایڈریس کھلے گا، فری SSL خود لگ جاتا ہے:</span>
+    <br><code>https://yourname.github.io/repo-name/</code>
+    <button class="ghost sm" onclick="copyTxt('https://yourname.github.io/repo-name/')">Copy</button></li>
+  </ol>
+  <p class="mut" data-ur="مدت: جب تک GitHub Pages فری ہے، کوئی ماہانہ/سالانہ فیس نہیں۔ تبدیلی کرنی ہو تو نئی فائل upload کر دیں، سائٹ خود تازہ ہو جاتی ہے۔" data-en="Duration: no monthly or yearly fee while GitHub Pages is free. To update, upload the new file and the site refreshes itself.">مدت: جب تک GitHub Pages فری ہے، کوئی ماہانہ/سالانہ فیس نہیں۔ تبدیلی کرنی ہو تو نئی فائل upload کر دیں، سائٹ خود تازہ ہو جاتی ہے۔</p>
+ </div>
+</section>
+
+</div></div>
+<div id="toast"></div>
+<div id="modal"><div class="box">
+ <h3 id="mTitle"></h3><p id="mText" class="mut"></p>
+ <input id="mInput" dir="ltr" style="display:none">
+ <div class="row" style="margin-top:16px;justify-content:flex-end">
+  <button class="ghost" id="mCancel" data-ur="منسوخ" data-en="Cancel">منسوخ</button>
+  <button id="mOk" data-ur="ٹھیک ہے" data-en="OK">ٹھیک ہے</button>
+ </div>
+</div></div>
+
 <script>
 const $=id=>document.getElementById(id);
-let sites=JSON.parse(localStorage.getItem('ah_sites')||'[]');
-let favs=JSON.parse(localStorage.getItem('ah_favs')||'[]');
-let cur=null,curFile=null;
-if(!sites.length){sites=[{id:Date.now(),name:'meri-website',files:{'index.html':'<!DOCTYPE html>\n<html lang="ur" dir="rtl"><head><meta charset="utf-8"><title>میری ویب سائٹ</title></head>\n<body style="font-family:sans-serif;text-align:center;padding:40px">\n<h1>السلام علیکم! میری ویب سائٹ لائیو ہے</h1>\n<p>Azhar Host سے بنائی گئی — بالکل فری ہوسٹنگ</p>\n</body></html>'}}];save()}
-function save(){localStorage.setItem('ah_sites',JSON.stringify(sites));localStorage.setItem('ah_favs',JSON.stringify(favs));render()}
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
- ['dash','sites','domains','gen','dns','free','plans','guide'].forEach(t=>$('tab-'+t).classList.toggle('hide',t!==b.dataset.t));});
-function slug(s){return (s||'').toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||'my-site'}
-$('quickName').oninput=e=>$('quickSub').textContent='فری ایڈریس: yourname.github.io/'+slug(e.target.value)+'/';
-function createSite(name){name=slug(name);sites.push({id:Date.now(),name,files:{'index.html':'<!DOCTYPE html>\n<html lang="ur" dir="rtl"><head><meta charset="utf-8"><title>'+name+'</title></head>\n<body style="font-family:sans-serif;text-align:center;padding:40px"><h1>'+name+'</h1><p>نئی ویب سائٹ — Azhar Host</p></body></html>'}});save();alert('ویب سائٹ بن گئی: '+name)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang=localStorage.getItem('ah_lang')||'ur';
+const L={
+ ur:{sites:'ویب سائٹس',favs:'محفوظ ڈومین',fee:'ہوسٹنگ فیس',storage:'استعمال شدہ جگہ',files:'فائلیں',open:'کھولیں',del:'حذف',dup:'نقل بنائیں',zip:'ZIP',rename:'نام بدلیں',
+  saved:'محفوظ ہو گیا ✓',saving:'محفوظ ہو رہا ہے…',created:'ویب سائٹ بن گئی ✓',exists:'اس نام کی ویب سائٹ پہلے سے ہے',delQ:'حذف کریں؟',delSiteT:'ویب سائٹ حذف ہو جائے گی، واپس نہیں آئے گی۔',
+  checking:'چیک ہو رہا ہے…',free:'دستیاب لگتا ہے ✓',maybe:'DNS میں نہیں — غالباً دستیاب، تصدیق registrar/PKNIC سے',taken:'لیا جا چکا ہے',unknown:'تصدیق نہ ہو سکی',
+  getIt:'یہ نام حاصل کریں',freeRoute:'فری راستہ',domain:'ڈومین',status:'حالت',action:'عمل',noSites:'ابھی کوئی ویب سائٹ نہیں۔ اوپر نام لکھ کر پہلی ویب سائٹ بنائیں۔',
+  noFav:'ابھی کوئی نام محفوظ نہیں۔ ڈومین تلاش میں ⭐ دبا کر محفوظ کریں۔',copied:'Copy ہو گیا ✓',uploaded:'فائلیں آ گئیں',skipped:'چھوڑ دی گئیں',
+  lastFile:'آخری فائل حذف نہیں ہو سکتی',fileName:'فائل کا نام',newName:'نیا نام',quota:'جگہ ختم ہو گئی — بڑی تصاویر کم کریں یا پرانی سائٹ حذف کریں',
+  dnsNone:'کوئی ریکارڈ نہیں ملا',dnsFail:'DNS چیک ناکام',httpsOk:'HTTPS چل رہا ہے ✓ (SSL ٹھیک ہے)',httpsNo:'HTTPS نہیں کھلا — سائٹ بند ہو سکتی ہے یا SSL مسئلہ ہے',
+  searchFirst:'پہلے نام لکھیں',previewFirst:'پریویو کے لیے index.html ضروری ہے'},
+ en:{sites:'Websites',favs:'Saved domains',fee:'Hosting fee',storage:'Storage used',files:'files',open:'Open',del:'Delete',dup:'Duplicate',zip:'ZIP',rename:'Rename',
+  saved:'Saved ✓',saving:'Saving…',created:'Website created ✓',exists:'A website with this name already exists',delQ:'Delete?',delSiteT:'The website will be deleted permanently.',
+  checking:'Checking…',free:'Looks available ✓',maybe:'Not in DNS — likely available, confirm at registrar/PKNIC',taken:'Already taken',unknown:'Could not confirm',
+  getIt:'Get this name',freeRoute:'Free route',domain:'Domain',status:'Status',action:'Action',noSites:'No websites yet. Type a name above to create your first.',
+  noFav:'No saved names yet. Press ⭐ in domain search to save one.',copied:'Copied ✓',uploaded:'files added',skipped:'skipped',
+  lastFile:'The last file cannot be deleted',fileName:'File name',newName:'New name',quota:'Storage full — shrink large images or delete an old site',
+  dnsNone:'No records found',dnsFail:'DNS lookup failed',httpsOk:'HTTPS works ✓ (SSL is fine)',httpsNo:'HTTPS did not open — site may be down or SSL issue',
+  searchFirst:'Type a name first',previewFirst:'Preview needs an index.html'}};
+const t=k=>L[lang][k]||k;
+let sites=[],favs=[];
+try{sites=JSON.parse(localStorage.getItem('ah_sites')||'[]')}catch(e){sites=[]}
+try{favs=JSON.parse(localStorage.getItem('ah_favs')||'[]')}catch(e){favs=[]}
+let cur=null,curFile=null,saveTimer=null;
+const starter=name=>'<!DOCTYPE html>\n<html lang="ur" dir="rtl"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+name+'</title>\n<style>body{font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;background:#f4f5fb;color:#1d1e20}h1{color:#673de6}.btn{display:inline-block;background:#673de6;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:600}</style></head>\n<body>\n<h1>السلام علیکم! '+name+'</h1>\n<p>میری ویب سائٹ لائیو ہے — Azhar Host سے، بالکل فری ہوسٹنگ۔</p>\n<a class="btn" href="https://wa.me/92XXXXXXXXXX">WhatsApp پر رابطہ کریں</a>\n</body></html>';
+if(!sites.length){sites=[{id:Date.now(),name:'meri-website',files:{'index.html':starter('meri-website')}}];persist()}
+function persist(){try{localStorage.setItem('ah_sites',JSON.stringify(sites));localStorage.setItem('ah_favs',JSON.stringify(favs));return true}
+ catch(e){toast(t('quota'));return false}}
+function save(){if(persist())render()}
+let toastTimer=null;
+function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3200)}
+function copyTxt(s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast(t('copied'))).catch(()=>toast(s))}
+/* modal */
+let modalCb=null;
+function modal(title,text,inputVal,cb){$('mTitle').textContent=title;$('mText').textContent=text||'';
+ const inp=$('mInput');if(inputVal!==null&&inputVal!==undefined){inp.style.display='block';inp.value=inputVal;setTimeout(()=>inp.focus(),50)}else inp.style.display='none';
+ $('modal').style.display='flex';modalCb=cb}
+$('mCancel').onclick=()=>{$('modal').style.display='none';modalCb=null};
+$('mOk').onclick=()=>{const v=$('mInput').style.display==='none'?true:$('mInput').value;$('modal').style.display='none';const cb=modalCb;modalCb=null;if(cb)cb(v)};
+$('mInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('mOk').click()});
+/* tabs */
+function showTab(name){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===name));
+ document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='tab-'+name));window.scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+/* language */
+function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='ur'?'rtl':'ltr';
+ document.querySelectorAll('[data-ur]').forEach(el=>{const v=el.dataset[lang];if(v!==undefined)el.textContent=v});
+ document.querySelectorAll('[data-ur-ph]').forEach(el=>{el.placeholder=lang==='ur'?el.dataset.urPh:el.dataset.enPh});
+ $('langBtn').textContent=lang==='ur'?'English':'اردو';render()}
+function toggleLang(){lang=lang==='ur'?'en':'ur';localStorage.setItem('ah_lang',lang);applyLang()}
+/* sites */
+const slug=s=>(s||'').toLowerCase().trim().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+$('quickName').addEventListener('input',e=>{const s=slug(e.target.value);
+ $('quickSub').textContent=s?('yourname.github.io/'+s+'/'):''});
+function createSite(name,go){name=slug(name);if(!name){toast(t('searchFirst'));return}
+ if(sites.some(s=>s.name===name)){toast(t('exists'));return}
+ sites.unshift({id:Date.now(),name,files:{'index.html':starter(name)}});save();
+ $('quickName').value='';$('newSiteName').value='';$('quickSub').textContent='';toast(t('created'));
+ if(go){showTab('sites');editSite(sites[0].id)}}
+function siteCard(s){return '<div class="card site"><div class="thumb">'+esc(s.name.charAt(0).toUpperCase())+'</div>'+
+ '<h3>'+esc(s.name)+'</h3><small dir="ltr">yourname.github.io/'+esc(s.name)+'/</small>'+
+ '<p class="mut">'+Object.keys(s.files).length+' '+t('files')+'</p><div class="row">'+
+ '<button class="sm" onclick="editSite('+s.id+')">'+t('open')+'</button>'+
+ '<button class="ghost sm" onclick="downloadZipById('+s.id+')">'+t('zip')+'</button>'+
+ '<button class="ghost sm" onclick="dupSite('+s.id+')">'+t('dup')+'</button>'+
+ '<button class="danger sm" onclick="delSite('+s.id+')">'+t('del')+'</button></div></div>'}
 function render(){
- $('stats').innerHTML=[['ویب سائٹس',sites.length],['محفوظ ڈومین نام',favs.length],['ہوسٹنگ فیس','Rs 0'],['مدت','لامحدود (GitHub Pages)']]
-  .map(x=>'<div class="card"><small>'+x[0]+'</small><h2>'+x[1]+'</h2></div>').join('');
- $('siteList').innerHTML=sites.map(s=>'<div class="card"><h3 dir="ltr">'+s.name+'</h3><small dir="ltr">yourname.github.io/'+s.name+'/</small><p>'+Object.keys(s.files).length+' فائلیں</p><div class="row"><button onclick="editSite('+s.id+')">کھولیں</button><button class="danger" onclick="delSite('+s.id+')">حذف</button></div></div>').join('');
- $('favList').innerHTML=favs.length?favs.map(f=>'<span class="badge" dir="ltr" style="margin:3px">'+f+'</span>').join(''):'<small>ابھی کوئی نہیں</small>';
+ const bytes=(localStorage.getItem('ah_sites')||'').length;
+ const kb=bytes>1048576?(bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024))+' KB';
+ $('stats').innerHTML=[['🌐',sites.length,t('sites')],['🔎',favs.length,t('favs')],['💾',kb,t('storage')],['🎁','Rs 0',t('fee')]]
+  .map(x=>'<div class="card stat"><div class="ic">'+x[0]+'</div><div class="n">'+x[1]+'</div><div class="t">'+x[2]+'</div></div>').join('');
+ const q=($('siteSearch').value||'').toLowerCase();
+ const list=sites.filter(s=>s.name.includes(q));
+ $('siteList').innerHTML=list.length?list.map(siteCard).join(''):'<div class="card empty"><div class="big">🌐</div>'+t('noSites')+'</div>';
+ $('homeSites').innerHTML=sites.length?'<div class="grid">'+sites.slice(0,3).map(siteCard).join('')+'</div>'
+  :'<div class="empty"><div class="big">🌐</div>'+t('noSites')+'</div>';
+ $('favList').innerHTML=favs.length?'<div class="tblwrap"><table>'+favs.map(f=>'<tr><td dir="ltr"><b>'+esc(f)+'</b></td>'+
+  '<td><button class="ghost sm" onclick="copyTxt(\''+esc(f)+'\')">Copy</button> '+
+  '<button class="danger sm" onclick="unfav(\''+esc(f)+'\')">'+t('del')+'</button></td></tr>').join('')+'</table></div>'
+  :'<div class="empty">'+t('noFav')+'</div>';
+ if(cur&&sites.some(s=>s.id===cur.id))renderFileList();
 }
-function delSite(id){if(confirm('حذف کریں؟')){sites=sites.filter(s=>s.id!==id);save()}}
-function editSite(id){cur=sites.find(s=>s.id===id);$('editor').classList.remove('hide');$('edTitle').textContent=cur.name;refreshFiles();preview()}
-function refreshFiles(){$('fileSel').innerHTML=Object.keys(cur.files).map(f=>'<option>'+f+'</option>').join('');curFile=$('fileSel').value;$('code').value=cur.files[curFile]||''}
-function openFile(){curFile=$('fileSel').value;$('code').value=cur.files[curFile]||''}
-function saveFile(){cur.files[curFile]=$('code').value;save();alert('محفوظ ہو گیا')}
-function newFile(){let n=prompt('فائل کا نام','page.html');if(n){cur.files[n]='';save();refreshFiles();$('fileSel').value=n;openFile()}}
-function delFile(){if(Object.keys(cur.files).length<2)return alert('آخری فائل حذف نہیں ہو سکتی');delete cur.files[curFile];save();refreshFiles()}
-function preview(){let h=cur.files['index.html']||'';$('prev').classList.remove('hide');$('prev').srcdoc=h}
-async function uploadFile(inp){let f=inp.files[0];if(!f||!cur)return;
- if(f.name.endsWith('.zip')){let files=await unzip(await f.arrayBuffer());Object.assign(cur.files,files);alert(Object.keys(files).length+' فائلیں آ گئیں')}
- else cur.files[f.name]=await f.text();
- save();refreshFiles();preview();inp.value=''}
-/* --- ZIP write (store) --- */
-const CRC=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
-function downloadZip(){let enc=new TextEncoder(),parts=[],central=[],off=0;
- for(let [name,content] of Object.entries(cur.files)){let nb=enc.encode(name),db=enc.encode(content),crc=CRC(db);
-  let h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);
-  h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
-  parts.push(new Uint8Array(h.buffer),nb,db);
-  let c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
-  c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
-  central.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
- let cs=central.reduce((a,p)=>a+p.length,0),e=new DataView(new ArrayBuffer(22));
- e.setUint32(0,0x06054b50,true);e.setUint16(8,central.length/2,true);e.setUint16(10,central.length/2,true);
+function delSite(id){const s=sites.find(x=>x.id===id);
+ modal(t('delQ')+' '+s.name,t('delSiteT'),null,()=>{sites=sites.filter(x=>x.id!==id);
+  if(cur&&cur.id===id){cur=null;$('editor').style.display='none'}save()})}
+function dupSite(id){const s=sites.find(x=>x.id===id);let n=s.name+'-copy',i=2;
+ while(sites.some(x=>x.name===n))n=s.name+'-copy-'+(i++);
+ sites.unshift({id:Date.now(),name:n,files:JSON.parse(JSON.stringify(s.files))});save();toast(t('created'))}
+function editSite(id){cur=sites.find(s=>s.id===id);if(!cur)return;showTab('sites');
+ $('editor').style.display='block';$('edTitle').textContent=cur.name;
+ curFile=Object.keys(cur.files).includes('index.html')?'index.html':Object.keys(cur.files)[0];
+ renderFileList();loadFile();preview();
+ setTimeout(()=>$('editor').scrollIntoView({behavior:'smooth'}),60)}
+function renderFileList(){$('fileList').innerHTML=Object.keys(cur.files).sort().map(f=>
+ '<button class="'+(f===curFile?'on':'')+'" onclick="openFile(\''+esc(f).replace(/'/g,"\\'")+'\')">'+esc(f)+'</button>').join('')}
+function loadFile(){$('curFileLbl').textContent=curFile||'';
+ const c=cur.files[curFile]||'';
+ $('code').value=c.startsWith('data:')?'[image file — '+Math.round(c.length/1024)+' KB]':c;
+ $('code').readOnly=c.startsWith('data:');$('saveState').textContent=t('saved')}
+function openFile(f){flushCode();curFile=f;renderFileList();loadFile()}
+function flushCode(){if(cur&&curFile&&!$('code').readOnly)cur.files[curFile]=$('code').value}
+function codeChanged(){$('saveState').textContent=t('saving');flushCode();
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>{if(persist())$('saveState').textContent=t('saved')},600)}
+function newFile(){modal(t('fileName'),'','page.html',v=>{const n=String(v||'').trim().replace(/^\/+/,'');
+ if(!n||cur.files[n]!==undefined)return;cur.files[n]='';curFile=n;save();renderFileList();loadFile()})}
+function renameFile(){modal(t('newName'),'',curFile,v=>{const n=String(v||'').trim().replace(/^\/+/,'');
+ if(!n||n===curFile||cur.files[n]!==undefined)return;flushCode();
+ cur.files[n]=cur.files[curFile];delete cur.files[curFile];curFile=n;save();renderFileList();loadFile()})}
+function delFile(){if(Object.keys(cur.files).length<2){toast(t('lastFile'));return}
+ modal(t('delQ')+' '+curFile,'',null,()=>{delete cur.files[curFile];
+  curFile=Object.keys(cur.files)[0];save();renderFileList();loadFile();preview()})}
+function preview(){if(!cur)return;flushCode();let h=cur.files['index.html'];
+ if(!h){toast(t('previewFirst'));return}
+ h=h.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(m,f)=>cur.files[f]?'<style>'+cur.files[f]+'<\/style>':m);
+ h=h.replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*><\/script>/gi,(m,f)=>cur.files[f]?'<script>'+cur.files[f]+'<\/script>':m);
+ h=h.replace(/(src|href)=["']([^"']+)["']/gi,(m,a,f)=>cur.files[f]&&cur.files[f].startsWith('data:')?a+'="'+cur.files[f]+'"':m);
+ const fr=$('prev');fr.style.display='block';fr.srcdoc=h}
+/* upload */
+async function uploadFiles(inp){if(!cur||!inp.files.length)return;let added=0,skipped=0;
+ for(const f of inp.files){
+  try{
+   if(/\.zip$/i.test(f.name)){const r=await unzip(await f.arrayBuffer());
+    Object.assign(cur.files,r.files);added+=Object.keys(r.files).length;skipped+=r.skipped}
+   else if(/\.(png|jpe?g|gif|svg|webp|ico)$/i.test(f.name)){
+    cur.files[f.name]=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});added++}
+   else if(/\.(html?|css|js|txt|json|md)$/i.test(f.name)){cur.files[f.name]=await f.text();added++}
+   else skipped++;
+  }catch(e){skipped++}}
+ inp.value='';save();renderFileList();loadFile();preview();
+ toast(added+' '+t('uploaded')+(skipped?' · '+skipped+' '+t('skipped'):''))}
+/* ZIP write */
+const CRC=(()=>{const tb=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tb[n]=c}
+ return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=tb[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
+function fileBytes(content){if(content.startsWith('data:')){const b64=content.split(',')[1]||'';
+  const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+ return new TextEncoder().encode(content)}
+function downloadZipById(id){downloadZip(sites.find(s=>s.id===id))}
+function downloadZip(site){if(!site)return;if(cur&&site.id===cur.id)flushCode();
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;const entries=Object.entries(site.files);
+ for(const [name,content] of entries){const nb=enc.encode(name),db=fileBytes(content),crc=CRC(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);
+  h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);
+  h.setUint16(26,nb.length,true);parts.push(new Uint8Array(h.buffer),nb,db);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+  c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);
+  c.setUint16(28,nb.length,true);c.setUint32(42,off,true);central.push(new Uint8Array(c.buffer),nb);
+  off+=30+nb.length+db.length}
+ const cs=central.reduce((a,p)=>a+p.length,0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);
  e.setUint32(12,cs,true);e.setUint32(16,off,true);
- let blob=new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/zip'});
- let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=cur.name+'.zip';a.click()}
-/* --- ZIP read --- */
-async function unzip(buf){let v=new DataView(buf),out={},dec=new TextDecoder();
+ const blob=new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/zip'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=site.name+'.zip';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* ZIP read */
+async function unzip(buf){const v=new DataView(buf),files={},dec=new TextDecoder();let skipped=0;
  let i=buf.byteLength-22;while(i>=0&&v.getUint32(i,true)!==0x06054b50)i--;
- let count=v.getUint16(i+10,true),off=v.getUint32(i+16,true);
- for(let n=0;n<count;n++){let method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),
+ if(i<0)throw new Error('bad zip');
+ const count=v.getUint16(i+10,true);let off=v.getUint32(i+16,true);
+ const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',ico:'image/x-icon'};
+ for(let n=0;n<count;n++){const method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),
   nlen=v.getUint16(off+28,true),elen=v.getUint16(off+30,true),clen=v.getUint16(off+32,true),
-  lho=v.getUint32(off+42,true),name=dec.decode(new Uint8Array(buf,off+46,nlen));
-  let lnlen=v.getUint16(lho+26,true),lelen=v.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
+  lho=v.getUint32(off+42,true);let name=dec.decode(new Uint8Array(buf,off+46,nlen));
+  const lnlen=v.getUint16(lho+26,true),lelen=v.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
   let data=new Uint8Array(buf,start,csize);
-  if(!name.endsWith('/')&&/\.(html?|css|js|txt|json|md)$/i.test(name)){
-   if(method===8){let ds=new DecompressionStream('deflate-raw');
-    data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
-   out[name.split('/').pop()]=dec.decode(data)}
+  name=name.replace(/^(\.\/)+/,'');
+  const parts=name.split('/').filter(Boolean);
+  if(parts.length>1&&parts[0]!=='.')name=parts.slice(1).join('/')||parts[0];
+  if(!name.endsWith('/')&&!name.includes('__MACOSX')){
+   const ext=(name.split('.').pop()||'').toLowerCase();
+   if(/\.(html?|css|js|txt|json|md)$/i.test(name)||mime[ext]){
+    try{if(method===8){const ds=new DecompressionStream('deflate-raw');
+      data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+     if(mime[ext]){let bin='';data.forEach(b=>bin+=String.fromCharCode(b));
+      files[name]='data:'+mime[ext]+';base64,'+btoa(bin)}
+     else files[name]=dec.decode(data);
+    }catch(e){skipped++}
+   }else skipped++;
+  }
   off+=46+nlen+elen+clen}
- return out}
-/* --- Domain availability: real RDAP / DNS --- */
+ return {files,skipped}}
+/* domains */
+const TLDS=['com','pk','com.pk','net','org','online','site','tech','info','xyz'];
+let selTlds=new Set(TLDS);
+$('tldChips').innerHTML=TLDS.map(x=>'<span class="chip on" data-tld="'+x+'" onclick="toggleTld(this)">.'+x+'</span>').join('');
+function toggleTld(el){const x=el.dataset.tld;
+ if(selTlds.has(x)&&selTlds.size>1){selTlds.delete(x);el.classList.remove('on')}
+ else{selTlds.add(x);el.classList.add('on')}}
 async function checkDomain(d){
  try{
-  if(/\.(com|net)$/.test(d)){let r=await fetch('https://rdap.verisign.com/'+d.split('.').pop()+'/v1/domain/'+d);
+  if(/\.(com|net)$/.test(d)){const r=await fetch('https://rdap.verisign.com/'+d.split('.').pop()+'/v1/domain/'+d);
    return r.status===404?'free':r.ok?'taken':'unknown'}
-  if(/\.pk$/.test(d)){let r=await fetch('https://dns.google/resolve?name='+d+'&type=NS');let j=await r.json();
+  if(/\.pk$/.test(d)){const r=await fetch('https://dns.google/resolve?name='+d+'&type=NS');const j=await r.json();
    return j.Answer&&j.Answer.length?'taken':'maybe'}
-  let r=await fetch('https://rdap.org/domain/'+d);
+  const r=await fetch('https://rdap.org/domain/'+d);
   if(r.status===404)return'free';if(r.ok)return'taken';throw 0;
- }catch(e){
-  try{let r=await fetch('https://dns.google/resolve?name='+d+'&type=NS');let j=await r.json();
+ }catch(e){try{const r=await fetch('https://dns.google/resolve?name='+d+'&type=NS');const j=await r.json();
    return j.Answer&&j.Answer.length?'taken':'maybe'}catch(_){return'unknown'}}}
-function domRow(d){return '<tr><td dir="ltr"><b>'+d+'</b></td><td id="st-'+d.replace(/\./g,'_')+'"><span class="badge wait">چیک ہو رہا ہے…</span></td>'+
- '<td><button class="ghost" onclick="fav(\''+d+'\')">⭐</button> <span id="nx-'+d.replace(/\./g,'_')+'"></span></td></tr>'}
-async function fillStatus(d){let s=await checkDomain(d),el=$('st-'+d.replace(/\./g,'_')),nx=$('nx-'+d.replace(/\./g,'_'));
- if(!el)return;
- if(s==='free'){el.innerHTML='<span class="badge">دستیاب لگتا ہے ✓</span>';
-  nx.innerHTML='<a target="_blank" href="https://www.namecheap.com/domains/registration/results/?domain='+d+'">یہ نام حاصل کریں (registrar)</a> · <a href="#" onclick="document.querySelector(\'[data-t=free]\').click();return false">فری راستہ</a>'}
- else if(s==='maybe'){el.innerHTML='<span class="badge wait">DNS میں نہیں — غالباً دستیاب، تصدیق registrar/PKNIC سے</span>';
-  nx.innerHTML='<a target="_blank" href="https://www.pknic.net.pk/">PKNIC</a>'}
- else if(s==='taken')el.innerHTML='<span class="badge no">لیا جا چکا ہے</span>';
- else el.innerHTML='<span class="badge wait">تصدیق نہ ہو سکی</span>'}
-function fav(d){if(!favs.includes(d))favs.push(d);save()}
-async function searchDomains(){let q=slug($('domQ').value).replace(/-/g,'');if(!q)return;
- let tlds=['com','pk','com.pk','net','org','online','site','tech','info','xyz'];
- let ds=tlds.map(t=>q+'.'+t);
- $('domRes').innerHTML='<table>'+ds.map(domRow).join('')+'</table>';
- for(let d of ds)fillStatus(d)}
-async function genNames(){let q=slug($('genQ').value).replace(/-/g,'');if(!q)return;
- let pre=['','get','try','my','go','the','best','pro','smart','easy','hello','join'];
- let suf=['','hub','ly','ify','zone','point','world','pk','online','tech','lab','box','nest','wave','link','base'];
- let names=[...new Set([...pre.map(p=>p+q),...suf.map(s=>q+s)])].slice(0,24);
- let ds=[];names.forEach((n,i)=>ds.push(n+'.'+['com','pk','online','tech'][i%4]));
- $('genRes').innerHTML='<table>'+ds.map(domRow).join('')+'</table>';
- for(let d of ds)fillStatus(d)}
-async function dnsLookup(){let d=$('dnsQ').value.trim(),t=$('dnsT').value;if(!d)return;
- $('dnsRes').innerHTML='دیکھ رہا ہوں…';
- try{let r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type='+t);let j=await r.json();
-  $('dnsRes').innerHTML=j.Answer?'<table><tr><th>نام</th><th>TTL</th><th>قدر</th></tr>'+
-   j.Answer.map(a=>'<tr><td dir="ltr">'+a.name+'</td><td>'+a.TTL+'</td><td dir="ltr">'+a.data+'</td></tr>').join('')+'</table>'
-   :'<p>کوئی '+t+' ریکارڈ نہیں ملا۔</p>'}catch(e){$('dnsRes').textContent='DNS چیک ناکام: '+e}}
-async function sslCheck(){let d=$('dnsQ').value.trim();if(!d)return;$('dnsRes').innerHTML='SSL چیک ہو رہا ہے…';
- let t0=performance.now();
- try{await fetch('https://'+d,{mode:'no-cors'});$('dnsRes').innerHTML='<span class="badge">HTTPS چل رہا ہے ✓</span> <small>'+Math.round(performance.now()-t0)+'ms</small>'}
- catch(e){$('dnsRes').innerHTML='<span class="badge no">HTTPS نہیں کھلا</span> <small>سائٹ بند ہو سکتی ہے یا SSL مسئلہ ہے</small>'}}
-function toggleLang(){let h=document.documentElement;let ur=h.lang==='ur';
- h.lang=ur?'en':'ur';h.dir=ur?'ltr':'rtl';alert(ur?'Interface direction: English (labels stay Urdu/English mixed)':'اردو سمت')}
-render();
+const stId=d=>'st-'+d.replace(/[^a-z0-9]/gi,'_');
+function domTable(ds){return '<div class="tblwrap"><table><tr><th>'+t('domain')+'</th><th>'+t('status')+'</th><th>'+t('action')+'</th></tr>'+
+ ds.map(d=>'<tr class="domrow" data-d="'+esc(d)+'"><td dir="ltr"><b>'+esc(d)+'</b></td>'+
+  '<td id="'+stId(d)+'"><span class="badge wait">'+t('checking')+'</span></td>'+
+  '<td><button class="ghost sm" onclick="fav(\''+esc(d)+'\')" title="⭐">⭐</button> <span id="nx-'+stId(d)+'"></span></td></tr>').join('')+'</table></div>'}
+async function fillStatus(d){const s=await checkDomain(d),el=$(stId(d)),nx=$('nx-'+stId(d));
+ if(!el)return;const row=el.closest('tr');if(row)row.dataset.st=s;
+ if(s==='free'){el.innerHTML='<span class="badge">'+t('free')+'</span>';
+  nx.innerHTML='<a target="_blank" rel="noopener" href="https://www.namecheap.com/domains/registration/results/?domain='+d+'">'+t('getIt')+' ↗</a> · <a href="#" onclick="showTab(\'free\');return false">'+t('freeRoute')+'</a>'}
+ else if(s==='maybe'){el.innerHTML='<span class="badge wait">'+t('maybe')+'</span>';
+  nx.innerHTML='<a target="_blank" rel="noopener" href="https://www.pknic.net.pk/">PKNIC ↗</a> · <a href="#" onclick="showTab(\'free\');return false">'+t('freeRoute')+'</a>'}
+ else if(s==='taken')el.innerHTML='<span class="badge no">'+t('taken')+'</span>';
+ else el.innerHTML='<span class="badge wait">'+t('unknown')+'</span>'}
+function fav(d){if(!favs.includes(d)){favs.push(d);save();toast('⭐ '+d)}}
+function unfav(d){favs=favs.filter(f=>f!==d);save()}
+function cleanName(q){q=(q||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+ const m=q.match(/^([a-z0-9-]+)\.(com\.pk|com|pk|net|org|online|site|tech|info|xyz)$/);
+ if(m)return{base:m[1],only:m[1]+'.'+m[2]};
+ return{base:q.replace(/[^a-z0-9-]/g,'').replace(/^-|-$/g,''),only:null}}
+function searchDomains(){const{base,only}=cleanName($('domQ').value);
+ if(!base){toast(t('searchFirst'));return}
+ const ds=only?[only]:[...selTlds].map(x=>base+'.'+x);
+ $('domRes').innerHTML=domTable(ds);ds.forEach(fillStatus)}
+function goDomainSearch(v){showTab('domains');$('domQ').value=v||'';searchDomains()}
+$('topSearch').addEventListener('keydown',e=>{if(e.key==='Enter')goDomainSearch(e.target.value)});
+$('domQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchDomains()});
+$('homeDom').addEventListener('keydown',e=>{if(e.key==='Enter')goDomainSearch(e.target.value)});
+/* generator */
+const CATS=[['🕌 madrasa','madrasa'],['🛒 shop','shop'],['✈️ travel','travel'],['💊 pharmacy','pharmacy'],['🏫 school','school'],['💻 tech','tech'],['🏥 clinic','clinic'],['🍽️ hotel','hotel']];
+$('catChips').innerHTML=CATS.map(c=>'<span class="chip" onclick="document.getElementById(\'genQ\').value=\''+c[1]+'\';genNames()">'+c[0]+'</span>').join('');
+function genNames(){const{base:q}=cleanName($('genQ').value);if(!q){toast(t('searchFirst'));return}
+ const pre=['','get','try','my','go','the','best','pro','smart','easy','hello','join'];
+ const suf=['','hub','ly','ify','zone','point','world','pk','online','tech','lab','box','nest','wave','link','base'];
+ const names=[...new Set([...pre.map(p=>p+q),...suf.map(s=>q+s)])].filter(n=>n.length>=4).slice(0,24);
+ const ds=names.map((n,i)=>n+'.'+['com','pk','online','tech'][i%4]);
+ $('genRes').innerHTML=domTable(ds);ds.forEach(fillStatus)}
+function filterGen(){const only=$('onlyFree').checked;
+ document.querySelectorAll('#genRes .domrow').forEach(r=>{
+  r.style.display=(!only||r.dataset.st==='free'||r.dataset.st==='maybe')?'':'none'})}
+/* DNS / SSL */
+async function dnsLookup(){const d=$('dnsQ').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,''),ty=$('dnsT').value;
+ if(!d){toast(t('searchFirst'));return}
+ $('dnsRes').innerHTML='<span class="badge wait">'+t('checking')+'</span>';
+ try{const r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(d)+'&type='+ty);const j=await r.json();
+  if(j.Answer&&j.Answer.length)
+   $('dnsRes').innerHTML='<div class="tblwrap"><table><tr><th>'+t('domain')+'</th><th>TTL</th><th>'+ty+'</th></tr>'+
+    j.Answer.map(a=>'<tr><td dir="ltr">'+esc(a.name)+'</td><td>'+esc(a.TTL)+'</td><td dir="ltr">'+esc(a.data)+'</td></tr>').join('')+'</table></div>';
+  else $('dnsRes').innerHTML='<span class="badge wait">'+t('dnsNone')+' ('+ty+')'+(j.Status===3?' — NXDOMAIN':'')+'</span>';
+ }catch(e){$('dnsRes').innerHTML='<span class="badge no">'+t('dnsFail')+'</span>'}}
+async function sslCheck(){const d=$('dnsQ').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+ if(!d){toast(t('searchFirst'));return}
+ $('dnsRes').innerHTML='<span class="badge wait">'+t('checking')+'</span>';
+ const t0=performance.now();
+ try{await fetch('https://'+d,{mode:'no-cors',cache:'no-store'});
+  $('dnsRes').innerHTML='<span class="badge">'+t('httpsOk')+'</span> <small>'+Math.round(performance.now()-t0)+'ms</small>'}
+ catch(e){$('dnsRes').innerHTML='<span class="badge no">'+t('httpsNo')+'</span>'}}
+/* guide checklist */
+document.querySelectorAll('#guideSteps li').forEach((li,i)=>{
+ li.style.cursor='pointer';li.title='✓';
+ if(localStorage.getItem('ah_step'+i)==='1')li.classList.add('done');
+ li.addEventListener('click',e=>{if(e.target.closest('button,a'))return;
+  li.classList.toggle('done');localStorage.setItem('ah_step'+i,li.classList.contains('done')?'1':'0')})});
+applyLang();
 </script></body></html>
