@@ -214,9 +214,8 @@ async function laneKilo(msgs){const r=await fetch('https://api.kilo.ai/api/gatew
  if(!r.ok)throw 0;const j=await r.json();const t=j.choices?.[0]?.message?.content;if(!t)throw 0;return t}
 async function aiReply(history){const msgs=history.map(m=>({role:m.role,content:m.content}));
  msgs[msgs.length-1]={role:'user',content:contextPrefix()+msgs[msgs.length-1].content};
- /* race two fastest lanes; third as backup */
- try{return await Promise.any([laneAzhar(msgs),lanePolli(msgs)])}
- catch(e){return await laneKilo(msgs)}}
+ /* race all free lanes — fastest correct answer wins */
+ return await Promise.any([laneAzhar(msgs),lanePolli(msgs),laneKilo(msgs)])}
 let busy=false;
 async function send(){const inp=$('#input'),text=inp.value.trim();if(!text||busy)return;
  if(!curChat())newChat();const c=curChat();
@@ -278,7 +277,7 @@ window.openSpace=id=>{const s=S.spaces.find(x=>x.id==id);
  $('#spaceOpen').innerHTML=/<html|<!doctype|<body|<div/i.test(s.body)
  ?`<h3>${esc(s.title)}</h3><iframe class="preview" sandbox="allow-scripts" srcdoc="${esc(s.body)}"></iframe>`
  :`<div class="card"><h3>${esc(s.title)}</h3><p style="white-space:pre-wrap">${esc(s.body)}</p></div>`;
- $('#spaceOpen').scrollIntoView({behavior:'smooth'})};
+ $('#spaceOpen').scrollIntoView?.({behavior:'smooth'})};
 $('#addSpace').onclick=()=>{const t=$('#spaceTitle').value.trim(),b=$('#spaceBody').value.trim();if(!t||!b)return toast('نام اور مواد لکھیں');
  S.spaces.unshift({id:uid(),title:t,body:b});$('#spaceTitle').value=$('#spaceBody').value='';save();renderSpaces();toast('Space بن گیا 🧩')};
 $('#aiSpace').onclick=async()=>{const t=$('#spaceTitle').value.trim()||'چھوٹی ایپ';toast('AI ایپ بنا رہا ہے…');
@@ -319,7 +318,7 @@ window.openFile=id=>{const f=S.files.find(x=>x.id==id);
  ?`<h3>${esc(f.name)}</h3><iframe class="preview" sandbox="allow-scripts" srcdoc="${esc(f.body)}"></iframe>`
  :`<div class="card"><h3>${esc(f.name)}</h3><textarea class="inp" id="fe-${f.id}" style="min-height:200px">${esc(f.body)}</textarea>
    <button class="btn" onclick="S.files.find(x=>x.id=='${f.id}').body=document.getElementById('fe-${f.id}').value;save();toast('محفوظ ہو گئی')">محفوظ کریں</button></div>`;
- $('#fileOpen').scrollIntoView({behavior:'smooth'})};
+ $('#fileOpen').scrollIntoView?.({behavior:'smooth'})};
 window.dlFile=id=>{const f=S.files.find(x=>x.id==id);const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([f.body],{type:'text/plain'}));a.download=f.name;a.click()};
 $('#addFile').onclick=()=>{const n=$('#fileName').value.trim()||'note.txt',b=$('#fileBody').value;if(!b)return toast('مواد لکھیں');
