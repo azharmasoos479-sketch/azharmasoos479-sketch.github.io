@@ -499,6 +499,11 @@ function newChat(projectId){
 }
 function openChat(id){curChatId=id;renderSidebar($("#searchBox").value);renderThread();showView("chat");
   if(innerWidth<=820)toggleSidebar(false);}
+function fileBlockPath(b){
+  if(b.lang.startsWith("file:"))return b.lang.slice(5);
+  if(/^[\w.\/-]+\.(html?|css|js|md|txt|json|py|xml|csv)$/i.test(b.lang))return b.lang;
+  return null;
+}
 function extractBlocks(raw){
   const out=[];const re=/```([\w:.\/-]*)\n?([\s\S]*?)```/g;let m;
   while((m=re.exec(raw)))out.push({lang:m[1]||"code",code:m[2].replace(/\n$/,"")});
@@ -513,9 +518,9 @@ function msgHTML(m,idx){
         <button data-act="copy">Copy</button><button data-act="edit">Edit ✎</button>
       </div></div></div>`;
   }
-  const fileBlocks=extractBlocks(m.content).filter(b=>b.lang.startsWith("file:"));
+  const fileBlocks=extractBlocks(m.content).filter(b=>fileBlockPath(b));
   const applies=fileBlocks.map((b,i)=>{
-    const path=b.lang.slice(5);
+    const path=fileBlockPath(b);
     return `<div class="file-apply"><span>🗎</span><b>${esc(path)}</b>
       <button class="btn" data-apply="${idx}:${i}">Apply ✓</button></div>`;}).join("");
   return `<div class="msg ai" data-idx="${idx}"><span class="mark">A</span><div class="body">
@@ -554,8 +559,8 @@ function bindMsgActs(root,c){
     el.querySelectorAll("[data-apply]").forEach(b=>b.onclick=()=>{
       const [mi,fi]=b.dataset.apply.split(":").map(Number);
       const blk=extractBlocks(c.messages[mi].content)
-        .filter(x=>x.lang.startsWith("file:"))[fi];
-      if(blk)applyFile(blk.lang.slice(5),blk.code);});
+        .filter(x=>fileBlockPath(x))[fi];
+      if(blk)applyFile(fileBlockPath(blk),blk.code);});
   });
 }
 function speak(text){
@@ -1083,13 +1088,13 @@ async function sendWsChat(){
     save();
     holder.querySelector(".body").innerHTML=md(reply);
     // Apply buttons inside ws thread
-    const fileBlocks=extractBlocks(reply).filter(b=>b.lang.startsWith("file:"));
+    const fileBlocks=extractBlocks(reply).filter(b=>fileBlockPath(b));
     fileBlocks.forEach(b=>{
       const div=document.createElement("div");div.className="file-apply";
-      div.innerHTML=`<span>🗎</span><b>${esc(b.lang.slice(5))}</b>`;
+      div.innerHTML=`<span>🗎</span><b>${esc(fileBlockPath(b))}</b>`;
       const btn=document.createElement("button");
       btn.className="btn";btn.textContent="Apply ✓";
-      btn.onclick=()=>applyFile(b.lang.slice(5),b.code);
+      btn.onclick=()=>applyFile(fileBlockPath(b),b.code);
       div.appendChild(btn);holder.querySelector(".body").appendChild(div);});
     holder.querySelectorAll("[data-copycode]").forEach(b=>b.onclick=()=>{
       const blk=extractBlocks(reply)[+b.dataset.copycode];
