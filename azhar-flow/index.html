@@ -1,0 +1,129 @@
+<!doctype html><html lang="ur" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azhar Flow — Free AI Video & Image Studio</title>
+<meta name="description" content="Azhar Flow: free AI image generation and professional motion video studio in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#0b0e14;color:#e8ecf3}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#111623;border-bottom:1px solid #232b3d;position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#7c5cff,#00c2a8);display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:20px;margin:0}.sub{font-size:12px;color:#9aa7bd}header .sp{flex:1}
+button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #2c3650;background:#1a2133;color:#e8ecf3;border-radius:10px;padding:9px 14px}
+button:hover{background:#232d47}button.primary{background:linear-gradient(135deg,#7c5cff,#00c2a8);border:0;font-weight:700;color:#fff}
+button:disabled{opacity:.5;cursor:wait}.wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+.panel{background:#121827;border:1px solid #232b3d;border-radius:16px;padding:16px}
+label{font-size:13px;color:#9aa7bd;display:block;margin:14px 0 6px}textarea{width:100%;min-height:110px;background:#0d1220;color:#fff;border:1px solid #2c3650;border-radius:12px;padding:12px;resize:vertical}
+select,input[type=text],input[type=number]{background:#0d1220;color:#fff;border:1px solid #2c3650;border-radius:10px;padding:9px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 11px;border-radius:99px;font-size:13px}.chip.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs button{flex:1}.tabs button.on{background:#7c5cff;color:#fff;border-color:#7c5cff;font-weight:700}
+.stage{min-height:420px;display:grid;place-items:center;background:#0d1220;border:1px dashed #2c3650;border-radius:14px;overflow:hidden;text-align:center;padding:12px}
+.stage img,.stage video,.stage canvas{max-width:100%;max-height:68vh;border-radius:10px}
+.muted{color:#9aa7bd;font-size:13px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.gal figure{margin:0;background:#0d1220;border:1px solid #232b3d;border-radius:12px;overflow:hidden}
+.gal img{width:100%;height:110px;object-fit:cover;display:block}.gal figcaption{font-size:11px;padding:7px;color:#c6cfdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene{border:1px solid #2c3650;border-radius:12px;padding:10px;margin:10px 0;background:#0d1220}
+.scene img{width:100%;height:130px;object-fit:cover;border-radius:8px}.scene .row{margin-top:7px}
+progress{width:100%;height:12px}.ing{display:flex;gap:8px;flex-wrap:wrap}.ing img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:2px solid #2c3650}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="logo">A</div><div><h1>Azhar Flow</h1><div class="sub" id="tag">Free AI Video &amp; Image Studio • بالکل فری</div></div><div class="sp"></div>
+<button id="langBtn">اردو / English</button></header>
+<div class="wrap">
+<section class="panel">
+<div class="tabs"><button data-mode="image" class="on">🖼 Image</button><button data-mode="video">🎬 Video</button><button data-mode="story">🎞 Storyboard</button></div>
+<label id="lPrompt">Prompt — کیا بنانا ہے؟</label>
+<textarea id="prompt" placeholder="A cinematic shot of a majestic mosque at golden sunrise, birds flying, mist over a river..."></textarea>
+<div class="row" style="margin-top:8px"><button id="enhance">✨ Enhance prompt</button><button id="surprise">🎲 Surprise me</button></div>
+<label>Style</label><div class="chips" id="styles"></div>
+<label>Aspect ratio</label><div class="chips" id="ratios"></div>
+<label>Ingredients / Frames (اپنی تصاویر شامل کریں)</label>
+<input type="file" id="ingFile" accept="image/*" multiple><div class="ing" id="ingList" style="margin-top:8px"></div>
+<div id="videoOpts">
+<label>Camera move</label><select id="camera"><option value="zoomin">Zoom in</option><option value="zoomout">Zoom out</option><option value="panleft">Pan left</option><option value="panright">Pan right</option><option value="tiltup">Tilt up</option><option value="tiltdown">Tilt down</option><option value="static">Static</option></select>
+<label>Transition</label><select id="trans"><option value="fade">Fade</option><option value="slide">Slide</option><option value="none">None</option></select>
+<label>Duration per scene (seconds)</label><input type="number" id="dur" value="4" min="2" max="10">
+<label>Caption (ویڈیو پر لکھائی)</label><input type="text" id="caption" placeholder="Azhar Technologies">
+</div>
+<div class="row" style="margin-top:16px"><button class="primary" id="gen">Generate</button></div>
+<p class="muted" id="status"></p><progress id="prog" value="0" max="100" style="display:none"></progress>
+</section>
+<section>
+<div class="panel"><div class="stage" id="stage"><div><div style="font-size:52px">🎬</div><p class="muted">Prompt لکھیں اور Generate دبائیں<br>Write a prompt and press Generate</p></div></div>
+<div class="row" style="margin-top:12px"><button id="dlImg" disabled>⬇ Download image</button><button id="dlVid" disabled>⬇ Download video (WebM)</button><button id="addScene" disabled>➕ Add to storyboard</button></div></div>
+<div class="panel" style="margin-top:16px"><h3 style="margin:0">🎞 Storyboard <span class="muted" id="sceneCount"></span></h3><div id="scenes"></div>
+<div class="row"><button id="renderStory" class="primary">🎬 Render full video</button><button id="clearStory">Clear</button></div></div>
+<div class="panel" style="margin-top:16px"><h3 style="margin:0">🖼 Gallery / Projects</h3><div class="gal" id="gallery"></div></div>
+</section></div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='image',style='Cinematic',ratio='16:9',curImg=null,curVideoURL=null,ingredients=[];
+const STYLES={Cinematic:'cinematic film still, dramatic lighting, shallow depth of field, ultra detailed',Realistic:'photorealistic, 8k, natural light, sharp focus',Anime:'anime style, vibrant colors, studio quality',Product:'professional product photography, studio lighting, clean background',Islamic:'beautiful Islamic architecture, golden hour, serene atmosphere',Nature:'breathtaking nature photography, vivid colors, national geographic style',Portrait:'professional portrait photography, soft light, detailed skin','3D':'3d render, pixar style, soft lighting, high quality'};
+const SIZES={'16:9':[1280,720],'9:16':[720,1280],'1:1':[1024,1024],'4:3':[1152,864]};
+for(const s of Object.keys(STYLES)){const b=document.createElement('button');b.className='chip'+(s===style?' on':'');b.textContent=s;b.onclick=()=>{style=s;document.querySelectorAll('#styles .chip').forEach(c=>c.classList.toggle('on',c.textContent===s))};$('styles').append(b)}
+for(const r of Object.keys(SIZES)){const b=document.createElement('button');b.className='chip'+(r===ratio?' on':'');b.textContent=r;b.onclick=()=>{ratio=r;document.querySelectorAll('#ratios .chip').forEach(c=>c.classList.toggle('on',c.textContent===r))};$('ratios').append(b)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('gen').textContent=mode==='image'?'🖼 Generate image':mode==='video'?'🎬 Generate video':'🎞 Generate scene image'});
+const IDEAS=['A majestic white mosque at golden sunrise, mist over a calm river, birds in the sky','A futuristic city in the mountains at dusk, flying cars, neon lights','A brave young falcon soaring above green valleys of Kohat, cinematic','An old bazaar street with colorful spices and lanterns, warm evening light','A robot teacher in a bright classroom helping happy students','Snowy peaks under a starry night sky with the Milky Way'];
+$('surprise').onclick=()=>$('prompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)];
+$('enhance').onclick=async()=>{const p=$('prompt').value.trim();if(!p)return;setStatus('Enhancing…');try{const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Enhance this image/video prompt into one rich detailed cinematic sentence, reply with only the prompt: '+p));const t=(await r.text()).trim();if(t)$('prompt').value=t;setStatus('Prompt enhanced ✨')}catch(e){setStatus('Enhance failed — original prompt kept')}};
+function setStatus(t){$('status').textContent=t}
+$('ingFile').onchange=e=>{for(const f of e.target.files){const rd=new FileReader();rd.onload=()=>{ingredients.push(rd.result);const i=document.createElement('img');i.src=rd.result;$('ingList').append(i)};rd.readAsDataURL(f)}};
+function imgURL(prompt){const[w,h]=SIZES[ratio];const seed=Math.floor(Math.random()*1e9);return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', '+STYLES[style])+'?width='+w+'&height='+h+'&seed='+seed+'&nologo=true'}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+let gallery=JSON.parse(localStorage.getItem('azharflow_gallery')||'[]');
+let scenes=JSON.parse(localStorage.getItem('azharflow_scenes')||'[]');
+function saveGal(){localStorage.setItem('azharflow_gallery',JSON.stringify(gallery.slice(0,40)));renderGal()}
+function renderGal(){$('gallery').innerHTML=gallery.map((g,i)=>`<figure><img src="${g.url}" loading="lazy"><figcaption>${g.prompt.replace(/</g,'&lt;')}</figcaption></figure>`).join('')||'<p class="muted">ابھی خالی ہے — پہلی تصویر بنائیں</p>';
+document.querySelectorAll('#gallery figure').forEach((f,i)=>f.onclick=()=>showImage(gallery[i].url,gallery[i].prompt))}
+function showImage(url,prompt){curImg={url,prompt};$('stage').innerHTML='';const i=document.createElement('img');i.src=url;$('stage').append(i);$('dlImg').disabled=false;$('addScene').disabled=false}
+$('gen').onclick=async()=>{const p=$('prompt').value.trim();if(!p){setStatus('پہلے prompt لکھیں');return}
+$('gen').disabled=true;setStatus('Generating… بن رہا ہے');const t0=Date.now();
+try{const url=imgURL(p);await loadImg(url);showImage(url,p);gallery.unshift({url,prompt:p});saveGal();
+setStatus('Done in '+((Date.now()-t0)/1000).toFixed(1)+'s ✅');
+if(mode==='video'){await renderVideo([{url,prompt:p,camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value}])}
+if(mode==='story'){addScene(url,p)}
+}catch(e){setStatus('Generation failed — دوبارہ کوشش کریں')}finally{$('gen').disabled=false}};
+function addScene(url,prompt){scenes.push({url,prompt,camera:$('camera').value,caption:$('caption').value||'',dur:+$('dur').value});saveScenes()}
+$('addScene').onclick=()=>{if(curImg)addScene(curImg.url,curImg.prompt)};
+function saveScenes(){localStorage.setItem('azharflow_scenes',JSON.stringify(scenes));renderScenes()}
+function renderScenes(){$('sceneCount').textContent=scenes.length?'('+scenes.length+' scenes)':'';
+$('scenes').innerHTML=scenes.map((s,i)=>`<div class="scene"><img src="${s.url}"><div class="muted">Scene ${i+1}: ${s.prompt.replace(/</g,'&lt;')}</div>
+<div class="row"><select data-i="${i}" class="scCam">${['zoomin','zoomout','panleft','panright','tiltup','tiltdown','static'].map(c=>`<option ${c===s.camera?'selected':''}>${c}</option>`).join('')}</select>
+<input type="number" class="scDur" data-i="${i}" value="${s.dur}" min="2" max="10"><input type="text" class="scCap" data-i="${i}" value="${(s.caption||'').replace(/"/g,'&quot;')}" placeholder="Caption">
+<button data-del="${i}">🗑</button></div></div>`).join('')||'<p class="muted">Storyboard خالی ہے — تصویر بنا کر Add دبائیں، یا Storyboard mode میں Generate کریں</p>';
+document.querySelectorAll('.scCam').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].camera=el.value;saveScenes()});
+document.querySelectorAll('.scDur').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].dur=+el.value;saveScenes()});
+document.querySelectorAll('.scCap').forEach(el=>el.onchange=()=>{scenes[el.dataset.i].caption=el.value;saveScenes()});
+document.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{scenes.splice(el.dataset.del,1);saveScenes()})}
+$('clearStory').onclick=()=>{scenes=[];saveScenes()};
+$('renderStory').onclick=async()=>{let list=[...scenes];for(const d of ingredients)list.push({url:d,prompt:'ingredient',camera:$('camera').value,caption:$('caption').value,dur:+$('dur').value});
+if(!list.length){setStatus('پہلے scenes شامل کریں');return}await renderVideo(list)};
+function drawScene(ctx,img,W,H,t,camera){const base=Math.max(W/img.width,H/img.height);let scale=base*1.15,dx=0,dy=0;
+if(camera==='zoomin')scale=base*(1.05+0.25*t);else if(camera==='zoomout')scale=base*(1.3-0.25*t);
+else if(camera==='panleft')dx=(0.5-t)*W*0.12;else if(camera==='panright')dx=(t-0.5)*W*0.12;
+else if(camera==='tiltup')dy=(0.5-t)*H*0.12;else if(camera==='tiltdown')dy=(t-0.5)*H*0.12;
+const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(W-w)/2+dx,(H-h)/2+dy,w,h)}
+async function renderVideo(list){setStatus('Rendering video… ویڈیو بن رہی ہے');$('prog').style.display='block';
+const[W,H]=SIZES[ratio];const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+$('stage').innerHTML='';$('stage').append(cv);
+const imgs=[];for(const s of list)imgs.push(await loadImg(s.url));
+const stream=cv.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+const done=new Promise(r=>rec.onstop=r);rec.start(200);
+const total=list.reduce((a,s)=>a+s.dur,0);let elapsed=0;
+for(let idx=0;idx<list.length;idx++){const s=list[idx],img=imgs[idx];const start=performance.now();
+while(true){const t=Math.min(1,(performance.now()-start)/(s.dur*1000));const f=t*s.dur*30,frames=s.dur*30;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+drawScene(ctx,img,W,H,t,s.camera||'zoomin');
+const tr=$('trans').value;if(tr==='fade'&&idx>0&&f<15){ctx.fillStyle=`rgba(0,0,0,${1-f/15})`;ctx.fillRect(0,0,W,H)}
+if(tr==='fade'&&f>frames-15){ctx.fillStyle=`rgba(0,0,0,${(f-(frames-15))/15})`;ctx.fillRect(0,0,W,H)}
+if(s.caption){ctx.font=`bold ${Math.round(H*0.045)}px system-ui`;ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=12;ctx.fillStyle='#fff';ctx.fillText(s.caption,W/2,H*0.92);ctx.shadowBlur=0}
+$('prog').value=Math.round((elapsed+t*s.dur)/total*100);
+if(t>=1)break;await new Promise(r=>requestAnimationFrame(r))}elapsed+=s.dur}
+rec.stop();await done;$('prog').style.display='none';
+const blob=new Blob(chunks,{type:'video/webm'});curVideoURL=URL.createObjectURL(blob);
+$('stage').innerHTML='';const v=document.createElement('video');v.src=curVideoURL;v.controls=true;v.autoplay=true;v.loop=true;$('stage').append(v);
+$('dlVid').disabled=false;setStatus('Video ready ✅ ('+(blob.size/1048576).toFixed(2)+' MB) — Download دبائیں')}
+$('dlImg').onclick=async()=>{if(!curImg)return;const r=await fetch(curImg.url);const b=await r.blob();dl(URL.createObjectURL(b),'azhar-flow-image.jpg')};
+$('dlVid').onclick=()=>{if(curVideoURL)dl(curVideoURL,'azhar-flow-video.webm')};
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+let urdu=false;$('langBtn').onclick=()=>{urdu=!urdu;document.documentElement.dir=urdu?'rtl':'ltr';$('tag').textContent=urdu?'فری AI ویڈیو اور امیج اسٹوڈیو':'Free AI Video & Image Studio • بالکل فری'};
+renderGal();renderScenes();
+</script></body></html>
