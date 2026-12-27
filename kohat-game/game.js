@@ -43,14 +43,24 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1150, 24, 14), new THREE.Sha
 scene.add(sky);
 
 // sun + ambient
-const sun = new THREE.DirectionalLight(0xfff1d6, 3.1);
+const sun = new THREE.DirectionalLight(0xffe3b3, 3.2);
 sun.position.set(180, 260, 90);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left=-190; sun.shadow.camera.right=190; sun.shadow.camera.top=190; sun.shadow.camera.bottom=-190;
 sun.shadow.camera.near=40; sun.shadow.camera.far=700; sun.shadow.bias=-0.0006;
 scene.add(sun); scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xbfe0ff, 0x8a9a5b, 0.95));
+scene.add(new THREE.HemisphereLight(0xbfe0ff, 0x8a9a5b, 0.85));
+{ // gradient environment for realistic PBR reflections
+  const c=document.createElement('canvas'); c.width=64; c.height=256;
+  const gr=c.getContext('2d').createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#3a86d8'); gr.addColorStop(0.55,'#bcd9ef'); gr.addColorStop(0.72,'#e8d9b0'); gr.addColorStop(1,'#6d7a4a');
+  const g2=c.getContext('2d'); g2.fillStyle=gr; g2.fillRect(0,0,64,256);
+  const envTex=new THREE.CanvasTexture(c);
+  envTex.mapping=THREE.EquirectangularReflectionMapping; envTex.colorSpace=THREE.SRGBColorSpace;
+  const pm=new THREE.PMREMGenerator(renderer);
+  scene.environment=pm.fromEquirectangular(envTex).texture;
+}
 const fill = new THREE.DirectionalLight(0xd8ecff, 0.6); fill.position.set(-150,120,-160); scene.add(fill);
 
 // clouds (soft sprites)
@@ -138,7 +148,7 @@ function mergeStatic(model, keepFn){
     for(const k of Object.keys(geo.attributes))
       if(!['position','normal','uv'].includes(k)) geo.deleteAttribute(k);
     const mat=o.material;
-    if(mat.transparent || RECOLORABLE.has(mat.name)){
+    if(mat.transparent || mat.map || RECOLORABLE.has(mat.name)){
       const key=mat.uuid;
       if(!groups.has(key)) groups.set(key,{mat,geos:[],name:mat.name});
       groups.get(key).geos.push(geo);
@@ -192,8 +202,10 @@ function setSign(model, text, bg, fg, sub, boardName='SignBoard'){
 // ---------- world building ----------
 const colliders=[]; // {minX,maxX,minZ,maxZ}
 function addCollider(cx,cz,hw,hd){ colliders.push({minX:cx-hw,maxX:cx+hw,minZ:cz-hd,maxZ:cz+hd}); }
+const NO_SHADOW=new Set(['lamp','bench','crates','cart','signpost','flagpole']);
 function place(name,x,z,rotY=0,scale=1,collider=null){
   const m=cloneModel(name); m.position.set(x,0,z); m.rotation.y=rotY; m.scale.setScalar(scale);
+  if(NO_SHADOW.has(name)) m.traverse(o=>{if(o.isMesh)o.castShadow=false;});
   scene.add(m);
   if(collider){ const [hw,hd]=collider; const swap=Math.abs(Math.sin(rotY))>0.7;
     addCollider(x,z,(swap?hd:hw)*scale,(swap?hw:hd)*scale); }
@@ -213,13 +225,18 @@ function groundTexture(){
   const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(38,38);
   t.colorSpace=THREE.SRGBColorSpace; return t;
 }
+function dataTexture(name,rx,ry){
+  const t=new THREE.TextureLoader().load(window.KOHAT_TEXTURES[name]);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),
-  new THREE.MeshStandardMaterial({map:groundTexture(),roughness:1}));
+  new THREE.MeshStandardMaterial({map:dataTexture('grass',220,220),roughness:1}));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 
 // roads
-const roadMat=new THREE.MeshStandardMaterial({color:0x3c4046,roughness:0.95});
-const paveMat=new THREE.MeshStandardMaterial({color:0xb9b3a4,roughness:1});
+const roadMat=new THREE.MeshStandardMaterial({map:dataTexture('asphalt',3,60),roughness:0.96});
+const paveMat=new THREE.MeshStandardMaterial({map:dataTexture('pavement',2,60),roughness:1});
 const dashMat=new THREE.MeshBasicMaterial({color:0xf5f2e4});
 const dashGeo=new THREE.PlaneGeometry(0.32,3.2);
 const dashes=[];
@@ -382,9 +399,78 @@ function buildCity(){
   // benches + carts in bazaar
   for(let i=0;i<7;i++){ const x=-95+i*30+rand(-4,4);
     place('bench',x,-9.8,0,1); place('bench',x+14,9.8,Math.PI,1); }
-  for(let i=0;i<8;i++){ const x=-100+i*27+rand(-5,5), side=i%2?1:-1;
+  for(let i=0;i<8;i++){ let x=-100+i*27+rand(-5,5); const side=i%2?1:-1; if(side<0&&x>-58&&x<-34)x=-28;
     place('cart',x,side*9.6,side<0?0:Math.PI,1,[1.3,0.8]); }
-  buildDam(); buildTunnelArea(); buildFields(); buildMountains();
+  buildBazaarDetail(); buildDam(); buildTunnelArea(); buildFields(); buildMountains();
+}
+
+
+// ---------- bazaar detail: electric poles, wires, bunting, posters ----------
+function buildBazaarDetail(){
+  const poleMat=new THREE.MeshStandardMaterial({color:0x4a4238,roughness:0.9});
+  const wireMat=new THREE.LineBasicMaterial({color:0x1a1a1c,transparent:true,opacity:0.85});
+  const poleTops=[];
+  for(let x=-120;x<=120;x+=24){
+    if(Math.abs(x)<16) continue;
+    for(const side of [-1,1]){
+      const px=x+(side>0?12:0), pz=side*10.6;
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,9.5,10),poleMat);
+      pole.position.set(px,4.75,pz); pole.castShadow=true; scene.add(pole);
+      const cross=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.14,0.14),poleMat);
+      cross.position.set(px,8.9,pz); cross.castShadow=true; scene.add(cross);
+      for(const dx of [-1,0,1]){
+        const ins=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.28,8),
+          new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:0.4}));
+        ins.position.set(px+dx,9.1,pz); scene.add(ins);
+      }
+      poleTops.push({x:px,z:pz,side});
+    }
+  }
+  // sagging wires along each side + across street
+  function wire(a,b,sag=0.9){
+    const pts=[]; const mid=a.clone().add(b).multiplyScalar(0.5); mid.y-=sag;
+    const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+    const geo=new THREE.BufferGeometry().setFromPoints(curve.getPoints(18));
+    scene.add(new THREE.Line(geo,wireMat));
+  }
+  for(const side of [-1,1]){
+    const tops=poleTops.filter(p=>p.side===side).sort((a,b)=>a.x-b.x);
+    for(let i=0;i<tops.length-1;i++) for(const dx of [-1,0,1])
+      wire(new THREE.Vector3(tops[i].x+dx,9.15,tops[i].z),
+           new THREE.Vector3(tops[i+1].x+dx,9.15,tops[i+1].z),0.8);
+  }
+  // bunting across bazaar every 32m
+  const flagCols=[0x0a7a3c,0xffffff,0xf2c230,0xe11d48,0x2563eb];
+  const flagGeo=new THREE.BufferGeometry();
+  flagGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-0.32,0,0, 0.32,0,0, 0,-0.72,0]),3));
+  flagGeo.computeVertexNormals();
+  const flagMats=flagCols.map(c=>new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide,roughness:0.85}));
+  for(let x=-96;x<=96;x+=32){
+    if(Math.abs(x)<18) continue;
+    const a=new THREE.Vector3(x,7.6,-11.5), b=new THREE.Vector3(x,7.6,11.5);
+    const mid=a.clone().add(b).multiplyScalar(0.5); mid.y-=1.5;
+    const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),wireMat));
+    for(let i=1;i<20;i++){
+      const p=curve.getPoint(i/20);
+      const f=new THREE.Mesh(flagGeo,flagMats[i%flagMats.length]);
+      f.position.copy(p); f.rotation.y=Math.PI/2; scene.add(f);
+    }
+  }
+  // Urdu posters on shop walls
+  const posterTexts=[['جلسہ عام','#7a1f3d'],['داخلہ جاری ہے','#14467c'],['کوہاٹ میلہ','#8a4b08'],
+                     ['کرکٹ ٹورنامنٹ','#14532d'],['نئی دکان','#5b2a86'],['موبائل مرمت','#00695c']];
+  let pi=0;
+  for(let x=-104;x<=104;x+=16){
+    if(Math.abs(x)<22) continue;
+    const side=(pi%2)?1:-1;
+    const [txt,bg]=posterTexts[pi++%posterTexts.length];
+    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.3),
+      new THREE.MeshStandardMaterial({map:makeSignTexture(txt,bg,'#ffffff','کوہاٹ'),roughness:0.9}));
+    poster.position.set(x+rand(-2,2),2.1,side*10.32);
+    poster.rotation.y=side<0?0:Math.PI; poster.rotation.z=rand(-0.03,0.03);
+    scene.add(poster);
+  }
 }
 
 function buildWelcomeArch(x,z,rotY,text,sub){
@@ -423,7 +509,7 @@ function buildDam(){
     g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+l/2,y-3,x+l,y); g.stroke(); }
   const wt=new THREE.CanvasTexture(c); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; wt.repeat.set(7,7);
   wt.colorSpace=THREE.SRGBColorSpace;
-  waterMat=new THREE.MeshStandardMaterial({map:wt,transparent:true,opacity:0.92,roughness:0.16,metalness:0.25});
+  waterMat=new THREE.MeshStandardMaterial({map:wt,transparent:true,opacity:0.93,roughness:0.08,metalness:0.35,envMapIntensity:1.6});
   const water=new THREE.Mesh(new THREE.CircleGeometry(1,48),waterMat);
   water.rotation.x=-Math.PI/2; water.position.set(LAKE.x,0.32,LAKE.z);
   water.scale.set(LAKE.rx,LAKE.rz,1); water.receiveShadow=true; scene.add(water);
@@ -485,8 +571,8 @@ function buildMountains(){
 }
 
 // ---------- characters ----------
-function makeCharacter(kameezCol, vestCol, capCol=0xffffff){
-  const m=cloneModel('character');
+function makeCharacter(kameezCol, vestCol, capCol=0xffffff, turban=false){
+  const m=cloneModel(turban?'character2':'character');
   recolor(m,'kameez',kameezCol); recolor(m,'shalwar',kameezCol);
   recolor(m,'waistcoat',vestCol); recolor(m,'white',capCol);
   const parts={};
@@ -510,7 +596,7 @@ function buildNPCs(){
               [0xf7f3e8,0x283593],[0xe4eef7,0x5d4037],[0xffffff,0x6d4c00],[0xf0e6da,0x263238]];
   for(let i=0;i<30;i++){
     const [k,v]=pick(cols);
-    const ch=makeCharacter(k,v,pick([0xffffff,0xffffff,0xf3ead6,0x14532d]));
+    const ch=makeCharacter(k,v,pick([0xffffff,0xffffff,0xf3ead6,0x14532d]),Math.random()<0.45);
     const onMain=Math.random()<0.72;
     const side=pick([-1,1]);
     const npc={ch, side, onMain, t:rand(-108,108), dir:pick([-1,1]), speed:rand(1.1,2.0),
