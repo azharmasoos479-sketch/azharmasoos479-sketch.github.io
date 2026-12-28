@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kohat — Cinematic Night Drive</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#02070c;overflow:hidden;font-family:Georgia,serif}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#0a2536 0%,#02070c 70%)}
+  #frame{position:relative;width:min(100vw,56.25vh);height:min(177.78vw,100vh);overflow:hidden;box-shadow:0 0 80px rgba(0,180,200,.25)}
+  canvas{display:block;width:100%;height:100%}
+  /* teal-orange film grade + vignette */
+  #grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+    background:linear-gradient(180deg,rgba(0,140,160,.32) 0%,rgba(0,60,80,.15) 40%,rgba(255,110,20,.22) 100%)}
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(90% 75% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  #title{position:absolute;top:6%;left:0;right:0;text-align:center;pointer-events:none;color:#ffe9c4;
+    text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 30px rgba(255,150,40,.35)}
+  #title .urdu{font-size:clamp(30px,9vw,54px);font-weight:bold;letter-spacing:1px}
+  #title .en{font-size:clamp(13px,3.6vw,20px);letter-spacing:8px;margin-top:2px;color:#bfeef2}
+  #hint{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:rgba(220,245,250,.75);
+    font-size:12px;letter-spacing:2px;pointer-events:none;text-shadow:0 1px 8px #000}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./lib/three.module.js",
+  "three/addons/objects/Reflector.js":"./lib/Reflector.js","three/addons/environments/RoomEnvironment.js":"./lib/RoomEnvironment.js"
+}}
+</script>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <div id="grade"></div><div id="vig"></div>
+  <div id="title"><div class="urdu">کوہاٹ</div><div class="en">KOHAT</div></div>
+  <div id="hint">رات کی بارش &nbsp;•&nbsp; NIGHT DRIVE</div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const frame = document.getElementById('frame');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;           // 2. Soft Shadows
+renderer.toneMapping = THREE.ACESFilmicToneMapping;        // 7. Color Grading (film)
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+frame.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06121e);
+scene.fog = new THREE.FogExp2(0x0a2432, 0.0105);             // 5. Volumetric Fog feel
+
+const camera = new THREE.PerspectiveCamera(58, 9/16, 0.1, 400);
+
+/* 3. HDRI Lighting — image-based reflections via PMREM environment */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.4;
+
+scene.add(new THREE.HemisphereLight(0x2a5a74, 0x0a0f14, 0.7));
+const moon = new THREE.DirectionalLight(0x9fd4e8, 1.1);
+moon.position.set(-18, 30, -20);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048,2048);
+moon.shadow.camera.left=-16; moon.shadow.camera.right=16;
+moon.shadow.camera.top=16; moon.shadow.camera.bottom=-16;
+moon.shadow.radius = 6; moon.shadow.bias = -0.0004;
+scene.add(moon);
+
+/* ---------- procedural canvas textures ---------- */
+function canvasTex(w,h,draw,rx=1,ry=1){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  return t;
+}
+const asphaltTex = canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#14181c'; g.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){ const v=18+Math.random()*46;
+    g.fillStyle=`rgb(${v},${v+3},${v+7})`;
+    g.fillRect(Math.random()*w,Math.random()*h,1.6,1.6); }
+},3,40);
+const buildingTex = (base,lit)=>canvasTex(256,512,(g,w,h)=>{
+  g.fillStyle=base; g.fillRect(0,0,w,h);
+  for(let y=18;y<h-30;y+=42) for(let x=16;x<w-30;x+=40){
+    const on=Math.random()<0.55;
+    g.fillStyle=on?lit:'#0b141c';
+    g.globalAlpha=on?0.75+Math.random()*0.25:1;
+    g.fillRect(x,y,24,30); g.globalAlpha=1;
+    g.strokeStyle='rgba(0,0,0,.6)'; g.strokeRect(x,y,24,30);
+  }
+});
+function signTex(main,sub,bg,fg){
+  return canvasTex(512,160,(g,w,h)=>{
+    g.fillStyle=bg; g.fillRect(0,0,w,h);
+    g.strokeStyle=fg; g.lineWidth=6; g.strokeRect(8,8,w-16,h-16);
+    g.fillStyle=fg; g.textAlign='center';
+    g.font='bold 62px Georgia,serif'; g.fillText(main,w/2,78);
+    g.font='30px Georgia,serif'; g.fillText(sub,w/2,126);
+  });
+}
+const glowTex = canvasTex(128,128,(g,w,h)=>{
+  const r=g.createRadialGradient(64,64,2,64,64,62);
+  r.addColorStop(0,'rgba(255,255,255,1)');
+  r.addColorStop(0.35,'rgba(255,220,170,.55)');
+  r.addColorStop(1,'rgba(255,200,140,0)');
+  g.fillStyle=r; g.fillRect(0,0,w,h);
+});
+
+/* ---------- wet road: planar reflection + asphalt ---------- */
+const mirror = new Reflector(new THREE.PlaneGeometry(11,240), {   // 4. Planar Reflection
+  clipBias:0.003,
+  textureWidth:1024, textureHeight:1024,
+  color:0x2c3a48
+});
+mirror.rotation.x=-Math.PI/2; mirror.position.y=0.001;
+scene.add(mirror);
+
+const road = new THREE.Mesh(
+  new THREE.PlaneGeometry(11,240),
+  new THREE.MeshStandardMaterial({map:asphaltTex,color:0x4a525a,transparent:true,opacity:0.86,
+    roughness:0.5,metalness:0.1,envMapIntensity:0.25})                                  // wet asphalt PBR
+);
+road.rotation.x=-Math.PI/2; road.position.y=0.02; road.receiveShadow=true;
+scene.add(road);
+
+/* lane markings */
+const dashMat=new THREE.MeshStandardMaterial({color:0xf5e9c8,emissive:0x554a28,roughness:.4});
+const dashes=[];
+for(let i=0;i<40;i++){
+  const d=new THREE.Mesh(new THREE.PlaneGeometry(0.16,2.2),dashMat);
+  d.rotation.x=-Math.PI/2; d.position.set(0,0.035,-i*6+8);
+  scene.add(d); dashes.push(d);
+}
+/* sidewalks */
+for(const s of [-1,1]){
+  const sw=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.18,240),
+    new THREE.MeshStandardMaterial({color:0x11161b,roughness:.7,metalness:.05,envMapIntensity:0.2}));
+  sw.position.set(s*7.2,0.09,0); sw.receiveShadow=true; scene.add(sw);
+}
+
+/* ---------- the blue sports car (PBR) ---------- */
+const car=new THREE.Group();
+const paint=new THREE.MeshPhysicalMaterial({color:0x0740b8,metalness:0.55,roughness:0.3,
+  clearcoat:0.7,clearcoatRoughness:0.15,envMapIntensity:0.3});        // 1. PBR car paint
+const glass=new THREE.MeshPhysicalMaterial({color:0x0d1c26,metalness:0.9,roughness:0.05,
+  envMapIntensity:1.15});                                            // 1. PBR glass
+const tyreMat=new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:0.92,metalness:0});
+const rimMat=new THREE.MeshStandardMaterial({color:0xc8ccd4,roughness:0.25,metalness:1});
+const blackMat=new THREE.MeshStandardMaterial({color:0x101216,roughness:.5,metalness:.6});
+
+function extrude(points,width,mat,bevel=0.06){
+  const sh=new THREE.Shape();
+  sh.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++) sh.lineTo(points[i][0],points[i][1]);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:width-bevel*2,bevelEnabled:true,
+    bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,steps:1});
+  geo.translate(0,0,-(width-bevel*2)/2);
+  const m=new THREE.Mesh(geo,mat); m.castShadow=true; return m;
+}
+/* body profile: x = length (front +x), y = height */
+const body=extrude([[-2.25,0.32],[-2.3,0.72],[-1.9,0.86],[-0.7,0.92],[0.9,0.88],
+  [1.9,0.72],[2.32,0.52],[2.35,0.3],[1.7,0.22],[-1.7,0.22]],1.86,paint,0.09);
+car.add(body);
+const cabin=extrude([[-1.25,0.86],[-0.95,1.22],[-0.25,1.32],[0.55,1.26],[1.05,0.9]],
+  1.55,glass,0.07);
+car.add(cabin);
+/* spoiler, grille, diffuser */
+const spoiler=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,1.7),blackMat);
+spoiler.position.set(-2.25,1.08,0); spoiler.rotation.z=0.1; spoiler.castShadow=true; car.add(spoiler);
+for(const s of [-1,1]){
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.05),blackMat);
+  fin.position.set(-2.2,0.92,s*0.7); car.add(fin);
+  const mirrorArm=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.16),paint);
+  mirrorArm.position.set(0.95,1.02,s*0.95); car.add(mirrorArm);
+}
+/* headlights + taillights */
+const headMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xcfe8ff,emissiveIntensity:6});
+const tailMat=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff2211,emissiveIntensity:5});
+for(const s of [-1,1]){
+  const hl=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.13,0.52),headMat);
+  hl.position.set(2.3,0.58,s*0.58); hl.rotation.z=-0.25; car.add(hl);
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.11,0.6),tailMat);
+  tl.position.set(-2.32,0.74,s*0.55); car.add(tl);
+  const beam=new THREE.SpotLight(0xbfe0ff,34,42,0.42,0.55,1.6);
+  beam.position.set(2.3,0.6,s*0.58);
+  beam.target.position.set(16,0,s*1.4);
+  car.add(beam,beam.target);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xaed6ff,
+    transparent:true,opacity:0.885,depthWrite:false}));
+  glow.scale.set(1.5,1.5,1); glow.position.set(2.42,0.58,s*0.58); car.add(glow);
+  const tglow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff3322,
+    transparent:true,opacity:0.7,depthWrite:false}));
+  tglow.scale.set(1.3,0.9,1); tglow.position.set(-2.45,0.74,s*0.55); car.add(tglow);
+}
+/* wheels */
+const wheels=[];
+const tyreGeo=new THREE.CylinderGeometry(0.37,0.37,0.3,36);
+const rimGeo=new THREE.CylinderGeometry(0.22,0.22,0.32,24);
+for(const [x,z] of [[1.45,0.88],[1.45,-0.88],[-1.5,0.88],[-1.5,-0.88]]){
+  const w=new THREE.Group();
+  const tyre=new THREE.Mesh(tyreGeo,tyreMat); tyre.castShadow=true;
+  const rim=new THREE.Mesh(rimGeo,rimMat);
+  tyre.rotation.x=rim.rotation.x=Math.PI/2;
+  w.add(tyre,rim);
+  for(let i=0;i<5;i++){
+    const spoke=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.4,0.34),rimMat);
+    spoke.rotation.z=i*Math.PI*2/5; w.add(spoke);
+  }
+  w.position.set(x,0.37,z); car.add(w); wheels.push(w);
+}
+/* underglow */
+const under=new THREE.PointLight(0x2266ff,14,7,1.8);
+under.position.set(0,0.25,0); car.add(under);
+car.rotation.y=Math.PI/2;      /* face -z (into the scene) */
+scene.add(car);
+
+/* ---------- Kohat street: buildings, bazaar, masjid, chowk ---------- */
+const movers=[];   /* things that stream past */
+const signs=[
+  ['KOHAT','کوہاٹ بازار','#3a0d12','#ffd76a'],
+  ['کوہاٹ','KOHAT CHOWK','#06283a','#7fe3f0'],
+  ['HOTEL','ہوٹل کوہاٹ','#2a1503','#ffb347'],
+  ['چائے خانہ','CHAI KHANA','#0d2b12','#a8f0b0'],
+  ['MOBILE','موبائل بازار','#1c0d33','#d9a8ff'],
+  ['کپڑا بازار','CLOTH BAZAAR','#33100d','#ff9d8a'],
+  ['KOHAT','TANDA DAM ROAD','#0a2a2a','#8affdd'],
+  ['میڈیکل','MEDICAL STORE','#0d1f33','#9fd0ff'],
+];
+const wallCols=['#2b2f36','#33291f','#26303a','#2e2622','#222b33'];
+const litCols=['#ffd9a0','#bfe8ff','#ffe9b8','#ffc9d6'];
+
+function makeBuilding(side,i){
+  const g=new THREE.Group();
+  const w=7+Math.random()*4, h=9+Math.random()*13, d=7;
+  const tex=buildingTex(wallCols[i%wallCols.length],litCols[i%litCols.length]);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),
+    new THREE.MeshStandardMaterial({map:tex,roughness:.8,metalness:.05,
+      emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.55}));
+  b.position.y=h/2; b.castShadow=true; g.add(b);
+  /* shop sign facing road */
+  const s=signs[i%signs.length];
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.45),
+    new THREE.MeshBasicMaterial({map:signTex(s[0],s[1],s[2],s[3])}));
+  sign.position.set(-side*(d/2+0.06),2.6,0);
+  sign.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+  g.add(sign);
+  const sglow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc98a,
+    transparent:true,opacity:0.35,depthWrite:false}));
+  sglow.scale.set(6,3,1); sglow.position.set(-side*(d/2+0.4),2.6,0); g.add(sglow);
+  g.position.set(side*10.9,0,0);
+  return g;
+}
+function makeMasjid(side){
+  const g=new THREE.Group();
+  const white=new THREE.MeshStandardMaterial({color:0xdfe6e2,roughness:.6});
+  const teal=new THREE.MeshStandardMaterial({color:0x0e6b62,roughness:.35,metalness:.3,
+    emissive:0x06332e,emissiveIntensity:.6});
+  const hall=new THREE.Mesh(new THREE.BoxGeometry(9,5,11),white);
+  hall.position.y=2.5; hall.castShadow=true; g.add(hall);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(3.1,28,18,0,Math.PI*2,0,Math.PI/2),teal);
+  dome.position.y=5; g.add(dome);
+  const finial=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6),rimMat);
+  finial.position.y=8.6; g.add(finial);
+  const minaret=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.8,17,14),white);
+  minaret.position.set(0,8.5,6.5); minaret.castShadow=true; g.add(minaret);
+  const balcony=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.5,14),teal);
+  balcony.position.set(0,13.4,6.5); g.add(balcony);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.95,2.6,14),teal);
+  cap.position.set(0,15.9,6.5); g.add(cap);
+  const lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x9fffe8,
+    transparent:true,opacity:.9,depthWrite:false}));
+  lamp.scale.set(3.4,3.4,1); lamp.position.set(0,13.9,6.5); g.add(lamp);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.7),
+    new THREE.MeshBasicMaterial({map:signTex('جامع مسجد','JAMIA MASJID KOHAT','#04302a','#a8ffe8')}));
+  sign.position.set(-side*4.56,3.4,0);
+  sign.rotation.y=side>0?-Math.PI/2:Math.PI/2; g.add(sign);
+  g.position.set(side*14,0,0);
+  return g;
+}
+function makeChowkArch(){
+  const g=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:0x14424e,roughness:.5,metalness:.4});
+  for(const s of [-1,1]){
+    const p=new THREE.Mesh(new THREE.BoxGeometry(0.7,7.5,0.7),mat);
+    p.position.set(s*6.4,3.75,0); p.castShadow=true; g.add(p);
+  }
+  const board=new THREE.Mesh(new THREE.BoxGeometry(13.6,2.1,0.4),
+    new THREE.MeshBasicMaterial({map:signTex('کوہاٹ چوک','WELCOME TO KOHAT','#06283a','#ffd76a')}));
+  board.position.y=7.6; g.add(board);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.1),
+    new THREE.MeshBasicMaterial({color:0x0a6b2f,side:THREE.DoubleSide}));
+  flag.position.set(0,9.4,0); g.add(flag);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.4),rimMat);
+  pole.position.y=9.2; g.add(pole);
+  return g;
+}
+function makeLamp(side){
+  const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,6.4,10),
+    new THREE.MeshStandardMaterial({color:0x2a3138,roughness:.5,metalness:.8}));
+  pole.position.y=3.2; pole.castShadow=true; g.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.09,0.09),pole.material);
+  arm.position.set(-side*0.9,6.35,0); g.add(arm);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,12),
+    new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffb85c,emissiveIntensity:7}));
+  bulb.position.set(-side*1.8,6.25,0); g.add(bulb);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb85c,
+    transparent:true,opacity:.95,depthWrite:false}));
+  glow.scale.set(3.6,3.6,1); glow.position.copy(bulb.position); g.add(glow);
+  g.position.set(side*6.1,0,0);
+  return g;
+}
+
+const SEG=14, SPAN=SEG*16;
+for(let i=0;i<SEG;i++){
+  for(const side of [-1,1]){
+    let obj;
+    if(i%7===3 && side===1) obj=makeMasjid(side);
+    else obj=makeBuilding(side,i*2+(side>0?1:0));
+    obj.position.z=14-i*16;
+    scene.add(obj); movers.push(obj);
+    const lamp=makeLamp(side);
+    lamp.position.z=14-i*16-8;
+    scene.add(lamp); movers.push(lamp);
+  }
+  if(i%7===0){
+    const arch=makeChowkArch();
+    arch.position.z=14-i*16-4;
+    scene.add(arch); movers.push(arch);
+  }
+}
+/* a few real point lights that recycle with the lamps */
+const streetLights=[];
+for(let i=0;i<5;i++){
+  const pl=new THREE.PointLight(0xffa64d,26,26,1.9);
+  pl.position.set(i%2?4.3:-4.3,6.2,-i*22);
+  scene.add(pl); streetLights.push(pl);
+}
+
+/* ---------- Kohat mountains + moon backdrop ---------- */
+const mtnMat=new THREE.MeshStandardMaterial({color:0x1c3646,roughness:1,flatShading:true});
+for(let i=0;i<9;i++){
+  const h=26+Math.random()*30;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(30+Math.random()*26,h,6),mtnMat);
+  m.position.set(-110+i*28,h/2-2,-112-Math.random()*26);
+  m.rotation.y=Math.random()*Math.PI;
+  scene.add(m);
+}
+const moonSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xdff2ff,
+  transparent:true,opacity:.95,depthWrite:false,fog:false}));
+moonSprite.scale.set(26,26,1); moonSprite.position.set(-23,37,-140);
+scene.add(moonSprite);
+
+/* ---------- rain + splash particles ---------- */   /* 6. Particle System */
+const RAIN=2600;
+const rainPos=new Float32Array(RAIN*3);
+for(let i=0;i<RAIN;i++){
+  rainPos[i*3]=(Math.random()-0.5)*46;
+  rainPos[i*3+1]=Math.random()*26;
+  rainPos[i*3+2]=14-Math.random()*70;
+}
+const rainGeo=new THREE.BufferGeometry();
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({
+  color:0xaed4e8,size:0.09,transparent:true,opacity:0.65,depthWrite:false}));
+scene.add(rain);
+
+const SPLASH=420;
+const spPos=new Float32Array(SPLASH*3), spVel=new Float32Array(SPLASH*3);
+function resetSplash(i){
+  const w=wheels[i%4].getWorldPosition(new THREE.Vector3());
+  spPos[i*3]=w.x+(Math.random()-0.5)*0.5;
+  spPos[i*3+1]=0.06;
+  spPos[i*3+2]=w.z+(Math.random()-0.5)*0.5;
+  spVel[i*3]=(Math.random()-0.5)*2.4;
+  spVel[i*3+1]=1.4+Math.random()*2.6;
+  spVel[i*3+2]=2.5+Math.random()*4;      /* spray backwards */
+}
+for(let i=0;i<SPLASH;i++){ resetSplash(i); spPos[i*3+1]=Math.random()*1.2; }
+const spGeo=new THREE.BufferGeometry();
+spGeo.setAttribute('position',new THREE.BufferAttribute(spPos,3));
+const splash=new THREE.Points(spGeo,new THREE.PointsMaterial({
+  color:0xcfe8f5,size:0.05,transparent:true,opacity:0.55,depthWrite:false}));
+scene.add(splash);
+
+/* ---------- resize to 9:16 frame ---------- */
+function resize(){
+  const w=frame.clientWidth,h=frame.clientHeight;
+  renderer.setSize(w,h);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+/* ---------- animation: car drives, world streams, camera orbits ---------- */
+const clock=new THREE.Clock();
+let t=0;
+const SPEED=17;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05); t+=dt;
+
+  for(const w of wheels) w.rotation.z-=SPEED*dt/0.37;
+  car.position.y=Math.sin(t*22)*0.012;
+  car.rotation.z=Math.sin(t*1.7)*0.006;
+
+  for(const m of movers){
+    m.position.z+=SPEED*dt;
+    if(m.position.z>26) m.position.z-=SPAN;
+  }
+  for(const d of dashes){
+    d.position.z+=SPEED*dt;
+    if(d.position.z>14) d.position.z-=240;
+  }
+  asphaltTex.offset.y-=SPEED*dt/6;
+  for(const pl of streetLights){
+    pl.position.z+=SPEED*dt;
+    if(pl.position.z>16) pl.position.z-=110;
+  }
+  /* rain falls + rushes past */
+  const rp=rainGeo.attributes.position.array;
+  for(let i=0;i<RAIN;i++){
+    rp[i*3+1]-=dt*17;
+    rp[i*3+2]+=dt*SPEED*0.85;
+    rp[i*3]+=dt*1.6;
+    if(rp[i*3+1]<0||rp[i*3+2]>16){
+      rp[i*3]=(Math.random()-0.5)*46;
+      rp[i*3+1]=20+Math.random()*8;
+      rp[i*3+2]=-56+Math.random()*20;
+    }
+  }
+  rainGeo.attributes.position.needsUpdate=true;
+  /* splashes */
+  const spp=spGeo.attributes.position.array;
+  for(let i=0;i<SPLASH;i++){
+    spVel[i*3+1]-=dt*9.8;
+    spp[i*3]+=spVel[i*3]*dt;
+    spp[i*3+1]+=spVel[i*3+1]*dt;
+    spp[i*3+2]+=spVel[i*3+2]*dt;
+    if(spp[i*3+1]<0.02) resetSplash(i);
+  }
+  spGeo.attributes.position.needsUpdate=true;
+
+  /* smooth cinematic orbit: front three-quarter <-> rear three-quarter */
+  const a=Math.sin(t*0.32)*1.15;
+  const radius=8.7+Math.sin(t*0.21)*1.1;
+  camera.position.set(
+    Math.sin(a)*radius,
+    1.95+Math.sin(t*0.45)*0.55,
+    -Math.cos(a)*radius*0.92
+  );
+  camera.lookAt(0,0.85,-1.2);
+
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
